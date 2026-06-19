@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guion del facilitador · Bootcamp Pruebas Python</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config={theme:{extend:{
+    fontFamily:{sans:['"Plus Jakarta Sans"','system-ui','sans-serif'],display:['Sora','system-ui','sans-serif']},
+    colors:{brand:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b',950:'#022c22'},ink:'#06231b'}
+  }}}
+</script>
+<style>[data-lucide]{width:1em;height:1em}</style>
+</head>
+<body class="font-sans text-ink bg-brand-50/40 antialiased">
+<div class="max-w-3xl mx-auto px-5 py-10">
+
+  <header class="text-center">
+    <span class="inline-flex items-center gap-2 text-xs font-bold tracking-wide bg-brand-100 text-brand-800 rounded-full px-3 py-1.5"><i data-lucide="presentation"></i> GUION DEL FACILITADOR</span>
+    <h1 class="font-display font-extrabold text-3xl mt-4">Bootcamp de Automatización de Pruebas con Python</h1>
+    <p class="text-slate-500 mt-2">Sábado 20 de junio de 2026 · 8:00 a. m. – 2:00 p. m. · CESDE</p>
+  </header>
+
+  <!-- QR -->
+  <section class="bg-white rounded-2xl ring-1 ring-brand-100 p-6 mt-8">
+    <h2 class="font-display font-extrabold text-lg flex items-center gap-2"><i data-lucide="qr-code" class="text-brand-600"></i> Código QR para los asistentes</h2>
+    <p class="text-slate-600 text-[15px] mt-2">Pega la URL de tu despliegue en Vercel y genera el QR para proyectarlo en una diapositiva.</p>
+    <div class="flex gap-2 mt-4">
+      <input id="url" type="url" placeholder="https://tu-proyecto.vercel.app/" class="flex-1 rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-brand-500" />
+      <button onclick="genQR()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 transition">Generar</button>
+    </div>
+    <div id="qrBox" class="hidden mt-5 text-center">
+      <img id="qrImg" alt="QR" class="mx-auto rounded-xl ring-1 ring-slate-200" width="220" height="220" />
+      <p class="text-slate-500 text-sm mt-2">Los asistentes escanean y abren el tutorial en su dispositivo.</p>
+    </div>
+  </section>
+
+  <!-- Checklist -->
+  <section class="bg-white rounded-2xl ring-1 ring-brand-100 p-6 mt-6">
+    <h2 class="font-display font-extrabold text-lg flex items-center gap-2"><i data-lucide="list-checks" class="text-brand-600"></i> Checklist pre-vuelo</h2>
+    <ul class="mt-3 grid gap-2 text-[15px]">
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Backend (Spring Boot) corriendo en <b>:8080</b> y frontend (React) en <b>:5173</b> en el equipo de demostración.</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> IntelliJ IDEA abierto con la carpeta <code class="bg-slate-100 px-1 rounded">backend</code> y dependencias de Maven ya descargadas (¡la primera vez tarda!).</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Python + pip listos; <code class="bg-slate-100 px-1 rounded">pytest</code> instalado en el entorno virtual.</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Variables en Vercel: <code class="bg-slate-100 px-1 rounded">MONGODB_URI</code>, <code class="bg-slate-100 px-1 rounded">MONGODB_DB</code>, <code class="bg-slate-100 px-1 rounded">ADMIN_KEY</code>.</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Prueba el envío de la evaluación desde el celular ANTES de la charla.</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Chrome instalado en los equipos para las pruebas E2E con Selenium.</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-brand-600 mt-1"></i> Git instalado y los asistentes con <b>cuenta de GitHub</b> creada (van a hacer <b>fork + clone</b> de los repos <code class="bg-slate-100 px-1 rounded">frontendCharlaPruebas</code> y <code class="bg-slate-100 px-1 rounded">backendCharlaPruebas</code>).</li>
+    </ul>
+  </section>
+
+  <!-- Asistencia y resultados -->
+  <section class="bg-white rounded-2xl ring-1 ring-brand-100 p-6 mt-6">
+    <h2 class="font-display font-extrabold text-lg flex items-center gap-2"><i data-lucide="bar-chart-3" class="text-brand-600"></i> Asistencia y resultados (en vivo)</h2>
+    <p class="text-slate-600 text-[15px] mt-2">Al cierre del taller, mira cuántos se registraron y sus evaluaciones, y <b>descarga todo en CSV</b> (se abre en Excel).</p>
+    <div class="flex flex-col sm:flex-row gap-2 mt-4">
+      <button onclick="verResultados()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 py-3 transition flex-1"><i data-lucide="eye" class="inline align-middle"></i> Ver resultados</button>
+      <button onclick="descargarCSV()" class="bg-white ring-1 ring-brand-300 text-brand-700 font-bold rounded-xl px-5 py-3 transition flex-1"><i data-lucide="download" class="inline align-middle"></i> Descargar CSV</button>
+    </div>
+    <p class="text-slate-400 text-[12px] mt-2"><i data-lucide="info" class="inline align-middle"></i> Abre esta página desde tu URL de Vercel (la ruta <code class="bg-slate-100 px-1 rounded">/facilitador</code>) para que conecte con la base de datos.</p>
+    <div id="resMsg" class="text-sm font-semibold mt-3"></div>
+    <div id="resSummary" class="hidden mt-4"></div>
+    <div id="resTabla" class="hidden mt-4 overflow-x-auto no-sb"></div>
+  </section>
+
+  <!-- Guion por bloques -->
+  <section class="mt-6 grid gap-4" id="guion"></section>
+
+  <footer class="text-center text-slate-400 text-xs mt-10">
+    Resultados y CSV: usa el panel "Asistencia y resultados" de arriba (o <code class="bg-slate-100 px-1 rounded">/api/resultados</code> · CSV <code class="bg-slate-100 px-1 rounded">?format=csv</code>).
+  </footer>
+</div>
+
+<script>
+function genQR(){
+  const u=document.getElementById('url').value.trim();
+  if(!u) return;
+  document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&data='+encodeURIComponent(u);
+  document.getElementById('qrBox').classList.remove('hidden');
+}
+
+/* ---------- Asistencia y resultados ---------- */
+function esc(v){ const s=v==null?'':String(v); return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function setMsg(t,err){ const m=document.getElementById('resMsg'); m.textContent=t; m.className='text-sm font-semibold mt-3 '+(err?'text-rose-600':'text-slate-500'); }
+function verResultados(){
+  setMsg('Consultando…',false);
+  fetch('/api/resultados')
+    .then(r=>r.json())
+    .then(data=>{
+      if(!data.ok) throw new Error(data.error||'Error');
+      setMsg('',false);
+      renderResumen(data);
+      renderTabla(data.registros||[]);
+    })
+    .catch(err=>setMsg('No se pudo consultar: '+err.message+' (¿clave correcta? ¿desplegado en Vercel?)',true));
+}
+function tarjeta(t,v){ return '<div class="bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3 text-center"><p class="font-display font-extrabold text-2xl text-brand-700">'+esc(v)+'</p><p class="text-[12px] text-slate-500 mt-1">'+t+'</p></div>'; }
+function renderResumen(d){
+  const box=document.getElementById('resSummary'); box.classList.remove('hidden');
+  const prog=Object.entries(d.porPrograma||{}).map(([k,v])=>'<span class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-full px-3 py-1 text-[13px] font-semibold">'+esc(k)+': '+esc(v)+'</span>').join(' ');
+  const p=d.promedios||{};
+  box.innerHTML='<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">'+
+    tarjeta('Asistentes',d.total)+tarjeta('Claridad',p.claridad||'-')+tarjeta('Utilidad',p.utilidad||'-')+tarjeta('Recomienda',p.recomienda||'-')+
+    '</div>'+(prog?'<div class="flex flex-wrap gap-2 mt-3">'+prog+'</div>':'');
+}
+function td(v){ return '<td class="px-2 py-1.5 align-top border-b border-slate-100">'+esc(v)+'</td>'; }
+function renderTabla(rows){
+  const box=document.getElementById('resTabla'); box.classList.remove('hidden');
+  if(!rows.length){ box.innerHTML='<p class="text-slate-500 text-sm">Aún no hay registros.</p>'; return; }
+  const th=['Fecha','Nombre','Programa','Rol','Pts','Cla','Uti','Rec','Comentario'];
+  const head='<tr>'+th.map(h=>'<th class="text-left px-2 py-1.5 font-bold text-slate-600 border-b border-slate-200">'+h+'</th>').join('')+'</tr>';
+  const body=rows.map(r=>{
+    let f=r.createdAt||''; try{ f=new Date(r.createdAt).toLocaleString('es-CO'); }catch(e){}
+    const e=r.evaluacion||{};
+    return '<tr>'+td(f)+td(r.nombre)+td(r.programa)+td(r.jornada)+td(r.puntajeJuegos)+td(e.claridad)+td(e.utilidad)+td(e.recomienda)+td(r.comentario)+'</tr>';
+  }).join('');
+  box.innerHTML='<table class="w-full text-[12.5px] border-collapse">'+head+body+'</table>';
+}
+function descargarCSV(){
+  const a=document.createElement('a');
+  a.href='/api/resultados?format=csv';
+  a.download='registros-bootcamp-python.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setMsg('Descargando CSV…',false);
+}
+
+const BLOQUES=[
+  {hora:'8:00 – 8:30', nombre:'Punto de Partida', slides:'0–3', notas:[
+    'Portada + tu presentación (slides 0–1): conecta tu trayectoria con la idea "de programar a garantizar que funcione".',
+    'Lanza el JUEGO del costo del error (slide 2): deja que respondan ANTES de revelar el 30× y el 70 %.',
+    'Cierra con qué es automatizar pruebas y la diferencia entre QA y "probar" (slide 3).']},
+  {hora:'8:30 – 9:50', nombre:'El Mapa de las Pruebas', slides:'4–7', notas:[
+    'Ciclo de vida del software (slide 4): que TOQUEN cada fase; remata con shift-left (probar temprano = barato).',
+    'Roles del mundo QA (slide 5): véndeles la carrera — destaca TAE/QA Automation como lo que aprenderán hoy.',
+    'Definiciones U/I/E + pirámide visual (slide 6): explícalas ANTES del juego.',
+    'JUEGO clasifica 20 casos (slide 7): que marquen todos, pulsen Verificar y observen el revelado uno por uno.']},
+  {hora:'9:50 – 10:55', nombre:'DevOps, CI/CD y Pipelines', slides:'8–14', notas:[
+    '¿Qué es DevOps? (slide 8): el ciclo infinito SE ANIMA solo; toca cada etapa y resalta el papel de las pruebas (Test).',
+    '¿Quién hace DevOps? (slide 9): cargos (DevOps Engineer, SRE, Cloud); herramientas INTERACTIVAS — toca cada una y se ve una mini-demo (Git, Docker, monitoreo en vivo, pytest...).',
+    'Contenedores: Docker y Kubernetes (slide 10): muestra el Dockerfile real y pulsa "Simular demanda alta" para ver a Kubernetes ESCALAR pods en consola.',
+    'Pipeline y CI/CD (slide 11): comparación CI vs CD + vista estilo Jenkins + Jenkinsfile real.',
+    'PIPELINE EN VIVO (slide 12): dale PLAY y mira la CONSOLA ejecutarse; luego activa "Bug introducido" y repite: pytest reporta el fallo y se bloquea el deploy. ¡Momento clave!',
+    'JUEGO arma 3 pipelines (slide 13): pestañas Front / Back / Datos Python; al verificar, se iluminan en rojo los pasos mal ubicados.',
+    'Empleabilidad (slide 14): barras de salarios y cifras — gancho motivacional antes del receso.']},
+  {hora:'10:55 – 11:10', nombre:'Pausa y Recarga', slides:'—', notas:[
+    'Receso. Aprovecha para confirmar que TODOS tengan Java, Node, Python y Git (slide 16) antes de levantar la app.']},
+  {hora:'11:10 – 12:05', nombre:'Levantar la App (Windows)', slides:'15–19', notas:[
+    'Caso transversal Predictor de Ahorros (slide 15): que hagan FORK y CLONE de los repos frontend y backend (los botones llevan a GitHub).',
+    'Entorno Windows (slide 16): verifiquen versiones en CMD; trabajaremos con 3 consolas abiertas.',
+    'Backend desde IntelliJ (slide 17): abrir carpeta backendCharlaPruebas, correr SavingsPredictorApplication, comprobar /api/savings/history → [].',
+    'Frontend con npm run dev (slide 18) y montar el proyecto Python: mkdir tests + venv + pip install (slide 19).']},
+  {hora:'12:05 – 1:10', nombre:'Construir las Pruebas (Niveles 1-3)', slides:'20–23', notas:[
+    'Nivel 1 · Unitarias (slide 20): primero explica qué es assert y por qué se crea la lógica antes que la prueba. Corren con pytest unit/ → 1 passed. Luego la HACEN FALLAR a propósito (12 por 10) para ver el rojo.',
+    'Nivel 1 · Parametrizar (slide 21): mismo archivo, más casos → pytest unit/ → 6 passed.',
+    'Nivel 2 · API (slide 22): cada prueba lleva su descripción (docstring); pytest api/ → 3 passed. Explica los porcentajes [33/66/100%]. Recuerda: backend en :8080.',
+    'Nivel 3 · E2E (slide 23): lleva time.sleep a propósito para VER el navegador trabajar (¡el momento "wow"!); pytest e2e/ abre Chrome solo.']},
+  {hora:'1:10 – 1:40', nombre:'Prueba de Fuego', slides:'24–25', notas:[
+    'Reto final (slide 24): corre todo con pytest --html=reporte.html; el reporte lista cada prueba por tipo (unitarias, API, E2E) — sirve como evidencia. Usa la terminal simulada si el wifi falla.',
+    'CI/CD con GitHub Actions (slide 25): conecta el pipeline de verdad; recalca el shift-left y enlaza con el Pipeline en vivo.']},
+  {hora:'1:40 – 2:00', nombre:'Horizonte Digital', slides:'26–30', notas:[
+    'Mini-quiz de repaso (slide 26).',
+    'Memorias (slide 27) y evaluación (slide 28): pide que envíen el formulario.',
+    'Para seguir aprendiendo (slide 29): enlaces gratis por tema — invítalos a guardarlos.',
+    'Cierre y celebración (slide 30): puntaje de los juegos y entrega de constancias.',
+    'AL CERRAR: usa el panel "Asistencia y resultados" de arriba para VER los registros y DESCARGAR el CSV (sin clave, salvo que hayas definido ADMIN_KEY en Vercel).']},
+];
+const cont=document.getElementById('guion');
+BLOQUES.forEach(b=>{
+  const d=document.createElement('div');
+  d.className='bg-white rounded-2xl ring-1 ring-brand-100 p-5';
+  d.innerHTML='<div class="flex items-center justify-between"><h3 class="font-display font-extrabold text-lg">'+b.nombre+'</h3>'+
+    '<span class="text-xs font-bold bg-brand-100 text-brand-800 rounded-full px-3 py-1">'+b.hora+'</span></div>'+
+    '<p class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">Slides '+b.slides+'</p>'+
+    '<ul class="mt-3 grid gap-2 text-[15px] text-slate-600">'+b.notas.map(n=>'<li class="flex gap-2"><span class="text-brand-500">•</span><span>'+n+'</span></li>').join('')+'</ul>';
+  cont.appendChild(d);
+});
+lucide.createIcons();
+</script>
+</body>
+</html>

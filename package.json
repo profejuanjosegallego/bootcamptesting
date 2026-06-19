@@ -1,0 +1,9 @@
+{
+  "name": "bootcamp-pruebas-python-cesde",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tutorial-charla interactivo para el Bootcamp de Automatizacion de Pruebas con Python (CESDE)",
+  "dependencies": {
+    "mongodb": "^6.5.0"
+  }
+}

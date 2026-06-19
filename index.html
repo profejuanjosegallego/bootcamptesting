@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#047857" />
+<title>Bootcamp de Pruebas con Python · CESDE</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta name="description" content="Tutorial interactivo del Bootcamp de Automatizacion de Pruebas de Software con Python (CESDE). Juegos para entender el testing, DevOps y CI/CD, y una suite de pruebas para copiar y pegar paso a paso." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Bootcamp de Pruebas con Python · CESDE" />
+<meta property="og:description" content="De escribir codigo a garantizar que funcione. Tu primera suite de pruebas automatizadas, paso a paso." />
+<meta property="og:image" content="foto.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config={theme:{extend:{
+    fontFamily:{
+      sans:['"Plus Jakarta Sans"','system-ui','sans-serif'],
+      display:['Sora','system-ui','sans-serif'],
+      mono:['"JetBrains Mono"','ui-monospace','monospace']
+    },
+    colors:{brand:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b',950:'#022c22'},ink:'#06231b'}
+  }}}
+</script>
+<style>
+  *{-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  .no-sb::-webkit-scrollbar{display:none}.no-sb{scrollbar-width:none}
+  [data-lucide]{width:1em;height:1em}
+  .deck{position:fixed;inset:0;overflow:hidden;background:#f0fdf8}
+  .track{display:flex;height:100%;transition:transform .5s cubic-bezier(.45,0,.15,1)}
+  .slide{flex:0 0 100%;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  .slide-inner{min-height:100%;max-width:760px;margin:0 auto;padding:30px 18px 120px;display:flex;flex-direction:column;justify-content:center}
+  .fade{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .pulse{animation:pl 1.1s ease infinite}@keyframes pl{0%,100%{opacity:1}50%{opacity:.5}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+  /* Bloques de codigo */
+  .code{border-radius:14px;overflow:hidden;border:1px solid #064e3b;box-shadow:0 8px 30px -12px rgba(4,120,87,.4)}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#06231b;color:#a7f3d0;padding:8px 12px;font-size:12.5px;font-weight:600;font-family:'JetBrains Mono',monospace}
+  .code-head .copy{display:inline-flex;align-items:center;gap:5px;background:#065f46;color:#d1fae5;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit}
+  .code-head .copy:hover{background:#047857}
+  .code pre{margin:0;background:#022c22;color:#e6fff5;padding:14px 16px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6}
+  .code pre code{white-space:pre}
+  /* Terminal simulada */
+  .term{background:#011a14;border:1px solid #064e3b;border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#a7f3d0;padding:14px 16px;min-height:160px;white-space:pre-wrap;line-height:1.6}
+  .term .ok{color:#34d399}.term .fail{color:#fb7185}.term .dim{color:#5eead4;opacity:.7}
+  /* Botones de juego */
+  .opt{transition:.15s}
+  .opt.correct{background:#059669!important;color:#fff!important;border-color:#059669!important}
+  .opt.wrong{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+  .chip{transition:.15s;cursor:pointer}
+  .lvl-btn{transition:.12s}
+  .lvl-btn.sel{background:#047857;color:#fff;border-color:#047857}
+  .lvl-btn.ok{background:#059669;color:#fff;border-color:#059669;box-shadow:0 0 0 3px #6ee7b7}
+  .lvl-btn.bad{background:#e11d48;color:#fff;border-color:#e11d48}
+  .lvl-row.reveal{box-shadow:0 0 0 2px #34d399 inset;transition:.3s}
+  /* Tabs y botones de informacion */
+  .tab{transition:.15s;cursor:pointer}
+  .tab.sel{background:#047857;color:#fff;border-color:#047857}
+  .info-btn{transition:.15s;cursor:pointer}
+  .info-btn.sel{background:#047857;color:#fff;border-color:#047857}
+  /* Barras de estadisticas */
+  .barwrap{background:#e2e8f0;border-radius:999px;height:16px;overflow:hidden}
+  .barfill{height:100%;width:0;border-radius:999px;transition:width 1.1s cubic-bezier(.4,0,.2,1)}
+  /* DevOps · ciclo animado */
+  .devstage{transition:.25s}
+  .devstage.cyc{box-shadow:0 0 0 3px #34d399;transform:translateY(-2px)}
+  /* Pipeline en vivo */
+  .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .live-stage{transition:.3s}
+  /* Herramientas DevOps interactivas */
+  .devtool{transition:.15s;cursor:pointer}
+  .devtool.sel{box-shadow:inset 0 0 0 2px #047857;background:#ecfdf5}
+  .dtstage{transition:.3s}
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+<canvas id="confetti"></canvas>
+
+<!-- Modal de celebracion -->
+<div id="celebrate" class="hidden fixed inset-0 z-[65] bg-brand-950/80 backdrop-blur items-center justify-center p-6" onclick="if(event.target===this)hideCelebrate()">
+  <div class="bg-white rounded-3xl p-7 max-w-sm text-center shadow-2xl fade">
+    <div class="text-5xl text-brand-600 flex justify-center"><i data-lucide="party-popper"></i></div>
+    <h3 class="font-display font-extrabold text-2xl mt-3 text-ink">¡Lo lograste!</h3>
+    <p class="text-slate-600 mt-2 text-[15px]">Construiste tu <b>primera suite de pruebas automatizadas</b> y la conectaste a un pipeline de CI/CD. Pasaste de <b>escribir código</b>… a <b>garantizar que funcione</b>.</p>
+    <p class="text-slate-500 text-sm mt-2">Desde hoy eres oficialmente un <b class="text-brand-700">QA Automation Engineer</b>.</p>
+    <button onclick="hideCelebrate()" class="mt-5 w-full bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl py-3 transition">¡Seguir! <i data-lucide="rocket" class="inline align-middle"></i></button>
+  </div>
+</div>
+
+<!-- Barra de progreso superior -->
+<div class="fixed top-0 left-0 right-0 z-50 h-1 bg-brand-100">
+  <div id="progbar" class="h-full bg-brand-600 transition-all duration-500" style="width:5%"></div>
+</div>
+
+<div class="deck">
+  <div class="track" id="track">
+
+    <!-- ===== 0 · PORTADA ===== -->
+    <section class="slide bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white">
+      <div class="slide-inner text-center">
+        <div class="fade">
+          <span class="inline-flex items-center gap-2 text-xs font-bold tracking-wide bg-white/10 ring-1 ring-white/20 rounded-full px-3 py-1.5 mx-auto"><i data-lucide="flask-conical"></i> BOOTCAMP DE PRUEBAS DE SOFTWARE · CESDE</span>
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight mt-6">De escribir código<br>a <span class="text-emerald-300">garantizar que funcione</span></h1>
+          <p class="mt-4 text-white/85 text-lg max-w-md mx-auto">Tu primera suite de pruebas automatizadas con Python, integrada al despliegue. Desde tu computador.</p>
+          <button onclick="next()" class="mt-8 inline-flex items-center gap-2 bg-white text-brand-700 font-bold rounded-xl px-7 py-4 text-lg active:scale-95 transition shadow-lg">Comenzar <i data-lucide="arrow-right"></i></button>
+          <p class="mt-6 text-white/60 text-sm flex items-center justify-center gap-2"><i data-lucide="hand"></i> Desliza o usa los botones de abajo</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 1 · PRESENTACION ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">¿Quién les habla?</p>
+        <div class="flex items-center gap-4 mt-4">
+          <img src="foto.png" alt="Juan José Gallego Mesa" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-4 ring-brand-100 shadow-md shrink-0" />
+          <div>
+            <h2 class="font-display font-extrabold text-2xl leading-tight">Juan José<br>Gallego Mesa</h2>
+            <p class="text-brand-700 font-semibold text-sm mt-1">Su facilitador de hoy</p>
+          </div>
+        </div>
+        <p class="text-slate-600 mt-5 text-[15.5px] leading-relaxed">
+          Ingeniero electrónico y de telecomunicaciones, magíster en Gestión de la Innovación Tecnológica… pero hoy <b>no vengo a hablar de fórmulas</b>.
+        </p>
+        <p class="text-slate-600 mt-3 text-[15.5px] leading-relaxed">
+          Llevo más de <b>10 años enseñando</b> con estudiantes como ustedes, convencido de una idea: el conocimiento sirve cuando <b>sale del salón y resuelve problemas reales</b>. Hoy les voy a demostrar que <b>probar software no es opcional</b>: es la competencia que separa al programador del profesional que la industria necesita.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-5">
+          <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-full px-3 py-1.5 text-[13px] font-semibold"><i data-lucide="graduation-cap"></i> Docente · CESDE e ITM</span>
+          <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-full px-3 py-1.5 text-[13px] font-semibold"><i data-lucide="medal"></i> Magíster en Innovación Tecnológica</span>
+          <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-full px-3 py-1.5 text-[13px] font-semibold"><i data-lucide="flask-conical"></i> Investigador & consultor tech</span>
+        </div>
+        <button onclick="next()" class="mt-7 inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-6 py-3.5 active:scale-95 transition self-start"><i data-lucide="rocket"></i> ¡Empecemos!</button>
+      </div>
+    </section>
+
+    <!-- ===== 2 · JUEGO DE ARRANQUE (quiz costo del error) ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner" data-quiz>
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · Despertar el concepto</p>
+        <h2 class="font-display font-extrabold text-2xl mt-2">Antes de empezar… una historia</h2>
+        <p class="text-slate-600 mt-3 text-[15.5px]">En 1996, el cohete <b>Ariane 5</b> de la Agencia Espacial Europea explotó <b>37 segundos</b> después de despegar. Se perdieron unos <b>370 millones de dólares</b>. ¿Cuál fue la causa?</p>
+        <div class="grid gap-2.5 mt-5">
+          <button data-opt="0" onclick="answer(this,false)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Una falla mecánica del motor</button>
+          <button data-opt="1" onclick="answer(this,true)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Un <b>error de software no probado</b>: un número demasiado grande no cupo en su variable</button>
+          <button data-opt="0" onclick="answer(this,false)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Un sabotaje al lanzamiento</button>
+          <button data-opt="0" onclick="answer(this,false)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">El mal clima ese día</button>
+        </div>
+        <div class="exp hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="rocket"></i> Un error de software no probado</p>
+          <p class="text-slate-600 mt-1">Un valor de 64 bits se intentó guardar en una variable de 16 bits: no cupo y el sistema falló. <b>Una sola prueba lo habría atrapado.</b> No probar cuesta carísimo: un error en producción puede salir <b>hasta 30 veces</b> más caro que detectarlo a tiempo. Por eso hablamos de <b>shift-left</b>: probar lo más temprano posible.</p>
+        </div>
+        <button onclick="next()" class="mt-6 inline-flex items-center gap-2 text-brand-700 font-bold self-start">Continuar <i data-lucide="arrow-right"></i></button>
+      </div>
+    </section>
+
+    <!-- ===== 3 · EL CONCEPTO ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · El concepto</p>
+        <h2 class="font-display font-extrabold text-3xl mt-2">¿Qué es <span class="text-brand-700">automatizar pruebas</span>?</h2>
+        <p class="text-slate-600 mt-4 text-lg">Es escribir <b>código que prueba tu código</b>: programas que verifican, solos y siempre igual, que tu software hace lo que debe.</p>
+        <div class="grid gap-3 mt-6">
+          <div class="flex items-center gap-3 bg-rose-50 ring-1 ring-rose-200 rounded-xl p-4"><i data-lucide="x" class="text-rose-500"></i><span><b>No es</b> abrir la app y probar a mano cada vez (lento y se olvida).</span></div>
+          <div class="flex items-center gap-3 bg-emerald-50 ring-1 ring-emerald-200 rounded-xl p-4"><i data-lucide="check" class="text-emerald-600"></i><span><b>Sí es</b> una red de seguridad que corre en segundos y atrapa errores.</span></div>
+        </div>
+        <div class="mt-6 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="info"></i> ¿Probar = QA?</p>
+          <p class="text-slate-600 mt-1 text-[15px]"><b>QA</b> (Quality Assurance) es asegurar la calidad de todo el proceso; las <b>pruebas</b> son la herramienta principal. Hoy aprenderás a <b>automatizarlas</b>, que es lo que más pide la industria.</p>
+        </div>
+        <p class="text-slate-500 mt-6">Primero vamos a entender <b>dónde viven las pruebas</b> dentro del desarrollo. <i data-lucide="arrow-right" class="inline align-middle text-brand-600"></i></p>
+      </div>
+    </section>
+
+    <!-- ===== 4 · CICLO DE VIDA DEL SOFTWARE (SDLC) ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · El mapa</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">El ciclo de vida del software</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Todo software recorre estas fases. <b>Toca cada una</b> para descubrir qué pasa… y dónde entran las pruebas.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-5">
+          <button class="info-btn bg-white ring-1 ring-slate-200 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="clipboard-list" data-title="1. Requisitos" data-desc="Se define qué debe hacer el software y para quién. Un requisito mal entendido aquí es el error más caro de todos.">
+            <i data-lucide="clipboard-list" class="text-brand-600 text-lg"></i> Requisitos</button>
+          <button class="info-btn bg-white ring-1 ring-slate-200 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="pencil-ruler" data-title="2. Diseño" data-desc="Se decide la arquitectura: base de datos, API, pantallas. Aquí ya se piensa cómo se va a probar (diseño testeable).">
+            <i data-lucide="pencil-ruler" class="text-brand-600 text-lg"></i> Diseño</button>
+          <button class="info-btn bg-white ring-1 ring-slate-200 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="code-2" data-title="3. Desarrollo" data-desc="Se escribe el código. El buen programador escribe la prueba junto con la función: así sabe de inmediato si rompió algo.">
+            <i data-lucide="code-2" class="text-brand-600 text-lg"></i> Desarrollo</button>
+          <button class="info-btn bg-white ring-1 ring-brand-300 bg-brand-50 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="flask-conical" data-title="4. Pruebas ⭐" data-desc="Se verifica que todo funcione: unitarias, integración y E2E. Es la fase protagonista de hoy… ¡pero idealmente ocurre en TODAS las fases!">
+            <i data-lucide="flask-conical" class="text-brand-700 text-lg"></i> Pruebas</button>
+          <button class="info-btn bg-white ring-1 ring-slate-200 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="rocket" data-title="5. Despliegue" data-desc="El software se publica para el usuario final. Con CI/CD esto ocurre de forma automática… solo si las pruebas pasaron.">
+            <i data-lucide="rocket" class="text-brand-600 text-lg"></i> Despliegue</button>
+          <button class="info-btn bg-white ring-1 ring-slate-200 rounded-xl px-3 py-3 font-bold text-sm flex flex-col items-center gap-1" data-box="sdlcBox" data-icon="wrench" data-title="6. Mantenimiento" data-desc="Se corrigen errores y se agregan funciones. Cada cambio vuelve a pasar por las pruebas: así nada que ya servía se daña.">
+            <i data-lucide="wrench" class="text-brand-600 text-lg"></i> Mantenimiento</button>
+        </div>
+        <div id="sdlcBox" class="hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade"></div>
+        <div class="mt-5 bg-white ring-1 ring-slate-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="move-left"></i> Shift-left</p>
+          <p class="text-slate-600 mt-1 text-[15px]">La idea moderna: <b>probar lo más a la izquierda posible</b>, no esperar al final. Probar temprano = errores baratos. Las pruebas dejan de ser una fase y se vuelven una <b>cultura</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5 · ROLES DEL TESTING / QA ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · ¿A qué puedo dedicarme?</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Los roles del mundo QA</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">El testing es una <b>carrera completa</b>, no un paso aburrido. Toca cada rol y descubre qué hace.</p>
+        <div class="grid gap-2 mt-5">
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="rolesBox" data-icon="clipboard-check" data-title="QA Manual / Analista de pruebas" data-desc="Diseña casos de prueba y verifica la app a mano. Excelente puerta de entrada: entiende el producto y el negocio. Herramientas: TestRail, Jira, Postman.">
+            <i data-lucide="clipboard-check" class="text-brand-600"></i> QA Manual / Analista</button>
+          <button class="info-btn text-left bg-white ring-1 ring-brand-300 bg-brand-50 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="rolesBox" data-icon="bot" data-title="QA Automation Engineer / TAE ⭐" data-desc="TAE = Test Automation Engineer. Programa las pruebas para que corran solas (¡lo de hoy!). Python + Selenium + pytest + CI/CD. Es el rol más demandado y mejor pago de QA.">
+            <i data-lucide="bot" class="text-brand-700"></i> QA Automation / TAE</button>
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="rolesBox" data-icon="terminal" data-title="SDET" data-desc="Software Development Engineer in Test: un desarrollador especializado en calidad. Construye frameworks y herramientas de prueba. El perfil más técnico y senior.">
+            <i data-lucide="terminal" class="text-brand-600"></i> SDET</button>
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="rolesBox" data-icon="gauge" data-title="Performance / Security Tester" data-desc="Prueba qué tan rápido y seguro es el sistema bajo miles de usuarios o ataques. Herramientas: JMeter, k6, OWASP ZAP.">
+            <i data-lucide="gauge" class="text-brand-600"></i> Performance / Security</button>
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="rolesBox" data-icon="users" data-title="QA Lead / Manager" data-desc="Lidera la estrategia de calidad del equipo, define métricas y mentoriza. El siguiente paso natural después de varios años como TAE o SDET.">
+            <i data-lucide="users" class="text-brand-600"></i> QA Lead / Manager</button>
+        </div>
+        <div id="rolesBox" class="hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade"></div>
+      </div>
+    </section>
+
+    <!-- ===== 6 · DEFINICIONES U / I / E + PIRAMIDE ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · El lenguaje del testing</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">U · I · E: la pirámide de pruebas</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">No todas las pruebas son iguales. Se organizan en una <b>pirámide</b>: muchas pequeñas y rápidas abajo, pocas grandes y lentas arriba.</p>
+
+        <!-- Piramide visual -->
+        <div class="mt-5 grid gap-1.5">
+          <div class="mx-auto w-[55%] bg-rose-100 ring-1 ring-rose-300 rounded-lg p-3 text-center">
+            <p class="font-extrabold text-rose-700 flex items-center justify-center gap-2"><i data-lucide="globe"></i> E · E2E</p>
+            <p class="text-[13px] text-slate-600 mt-0.5">Pocas · lentas · costosas</p>
+          </div>
+          <div class="mx-auto w-[75%] bg-amber-100 ring-1 ring-amber-300 rounded-lg p-3 text-center">
+            <p class="font-extrabold text-amber-700 flex items-center justify-center gap-2"><i data-lucide="link"></i> I · Integración</p>
+            <p class="text-[13px] text-slate-600 mt-0.5">Varias · velocidad media</p>
+          </div>
+          <div class="mx-auto w-[95%] bg-emerald-100 ring-1 ring-emerald-300 rounded-lg p-3 text-center">
+            <p class="font-extrabold text-emerald-700 flex items-center justify-center gap-2"><i data-lucide="box"></i> U · Unitarias</p>
+            <p class="text-[13px] text-slate-600 mt-0.5">Muchas · rapidísimas · baratas</p>
+          </div>
+        </div>
+
+        <div class="grid gap-2.5 mt-5">
+          <div class="bg-white ring-1 ring-emerald-200 rounded-xl p-3.5"><p class="font-bold text-emerald-700">U · Unitaria</p><p class="text-slate-600 text-[14.5px] mt-0.5">Prueba <b>una sola pieza</b> aislada (una función, un método). No usa base de datos ni red. Corre en milisegundos.</p></div>
+          <div class="bg-white ring-1 ring-amber-200 rounded-xl p-3.5"><p class="font-bold text-amber-700">I · Integración</p><p class="text-slate-600 text-[14.5px] mt-0.5">Prueba que <b>dos o más piezas trabajen juntas</b>: la API con la base de datos, el servicio con el repositorio. Aquí entra el HTTP.</p></div>
+          <div class="bg-white ring-1 ring-rose-200 rounded-xl p-3.5"><p class="font-bold text-rose-700">E · E2E (extremo a extremo)</p><p class="text-slate-600 text-[14.5px] mt-0.5">Prueba el <b>flujo completo como un usuario real</b>: abre el navegador, llena el formulario, hace clic y verifica la pantalla.</p></div>
+        </div>
+        <p class="text-slate-500 mt-5 text-[15px]"><i data-lucide="gamepad-2" class="inline align-middle text-brand-600"></i> ¿Listos? Ahora lo ponemos a prueba con <b>20 casos reales</b>.</p>
+      </div>
+    </section>
+
+    <!-- ===== 7 · JUEGO: CLASIFICA 20 CASOS ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · Juego 1</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Clasifica: ¿U, I o E?</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Vamos <b>uno por uno</b>: marca el nivel y, tras un instante, te muestro la respuesta <b>con su argumentación</b>.</p>
+        <div class="flex items-center justify-between mt-4">
+          <span id="clasProg" class="text-sm font-bold text-brand-700 font-mono"></span>
+          <span id="clasScore" class="text-sm font-bold text-slate-500"></span>
+        </div>
+        <div id="clasCard" class="mt-3"></div>
+      </div>
+    </section>
+
+    <!-- ===== 8 · ¿QUE ES DEVOPS? ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · La cultura</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">¿Qué es <span class="text-brand-700">DevOps</span>?</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Más que una herramienta, es una <b>forma de trabajar</b>: unir <b>Desarrollo</b> (Dev) y <b>Operaciones</b> (Ops) en un mismo flujo continuo para entregar software <b>rápido y sin romper nada</b>. Su símbolo es un <b>ciclo infinito</b> que nunca para. Obsérvalo girar y <b>toca cada etapa</b>:</p>
+        <div class="flex items-center justify-center my-4 text-brand-300 text-4xl"><i data-lucide="infinity" class="pulse"></i></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="lightbulb" data-title="Plan" data-desc="Se planea qué construir: historias de usuario, tareas, prioridades.">Plan</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="code-2" data-title="Code" data-desc="Se programa la funcionalidad… y sus pruebas.">Code</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="package" data-title="Build" data-desc="Se compila y empaqueta el software de forma automática.">Build</button>
+          <button class="info-btn devstage bg-white ring-1 ring-brand-300 bg-brand-50 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="flask-conical" data-title="Test ⭐" data-desc="Corren las pruebas automáticas. Si fallan, el ciclo se detiene. ¡Aquí brilla lo de hoy!">Test</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="send" data-title="Release" data-desc="Se prepara la versión lista para publicar.">Release</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="rocket" data-title="Deploy" data-desc="Se publica a producción, normalmente de forma automática.">Deploy</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="server" data-title="Operate" data-desc="Se mantiene la app funcionando para los usuarios.">Operate</button>
+          <button class="info-btn devstage bg-white ring-1 ring-slate-200 rounded-lg px-2 py-2.5 font-bold text-[13px]" data-box="devopsBox" data-icon="activity" data-title="Monitor" data-desc="Se vigila el sistema y se aprende para volver a planear. El ciclo nunca para.">Monitor</button>
+        </div>
+        <div id="devopsBox" class="hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade"></div>
+        <div class="mt-4 bg-white ring-1 ring-slate-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="flask-conical"></i> ¿Qué tiene que ver con el testing?</p>
+          <p class="text-slate-600 mt-1 text-[15px]">Todo. El testing automatizado es el <b>motor</b> que permite que el ciclo gire <b>sin miedo</b>: sin pruebas, automatizar el despliegue sería automatizar errores. Por eso un buen DevOps <b>necesita</b> buenas pruebas (¡lo que aprendes hoy!).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8b · ¿QUIEN HACE DEVOPS? CARGOS · HERRAMIENTAS · ESTUDIO ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · La cultura · ¿Quién y con qué?</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">¿Quién hace DevOps?</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">No es una sola persona: es responsabilidad de <b>todo el equipo</b>. Pero hay cargos especializados (y muy bien pagos):</p>
+        <div class="grid gap-2 mt-4">
+          <div class="bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5 flex gap-3"><i data-lucide="infinity" class="text-brand-600 mt-0.5"></i><div><p class="font-bold text-[15px]">DevOps Engineer</p><p class="text-slate-600 text-[13.5px]">Diseña y automatiza el pipeline de CI/CD; conecta desarrollo con despliegue.</p></div></div>
+          <div class="bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5 flex gap-3"><i data-lucide="shield-check" class="text-brand-600 mt-0.5"></i><div><p class="font-bold text-[15px]">SRE · Site Reliability Engineer</p><p class="text-slate-600 text-[13.5px]">Mantiene los sistemas estables, disponibles y rápidos en producción.</p></div></div>
+          <div class="bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5 flex gap-3"><i data-lucide="cloud" class="text-brand-600 mt-0.5"></i><div><p class="font-bold text-[15px]">Platform / Cloud Engineer</p><p class="text-slate-600 text-[13.5px]">Construye la infraestructura en la nube sobre la que todo corre.</p></div></div>
+        </div>
+
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase mt-6">Herramientas · toca una y mírala en acción</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+          <button class="devtool text-left bg-white ring-1 ring-slate-200 rounded-lg p-2.5" data-tool="versiones" onclick="showDevTool('versiones')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="git-branch" class="text-brand-600"></i> Versiones</span><span class="block text-slate-500 text-[12px]">Git · GitHub</span></button>
+          <button class="devtool text-left bg-white ring-1 ring-slate-200 rounded-lg p-2.5" data-tool="cicd" onclick="showDevTool('cicd')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="infinity" class="text-brand-600"></i> CI/CD</span><span class="block text-slate-500 text-[12px]">GitHub Actions · Jenkins</span></button>
+          <button class="devtool text-left bg-white ring-1 ring-slate-200 rounded-lg p-2.5" data-tool="contenedores" onclick="showDevTool('contenedores')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="box" class="text-brand-600"></i> Contenedores</span><span class="block text-slate-500 text-[12px]">Docker · Kubernetes</span></button>
+          <button class="devtool text-left bg-white ring-1 ring-slate-200 rounded-lg p-2.5" data-tool="nube" onclick="showDevTool('nube')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="cloud" class="text-brand-600"></i> Nube</span><span class="block text-slate-500 text-[12px]">AWS · Azure · GCP</span></button>
+          <button class="devtool text-left bg-white ring-1 ring-slate-200 rounded-lg p-2.5" data-tool="monitoreo" onclick="showDevTool('monitoreo')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="activity" class="text-brand-600"></i> Monitoreo</span><span class="block text-slate-500 text-[12px]">Grafana · Prometheus</span></button>
+          <button class="devtool text-left bg-brand-50 ring-1 ring-brand-200 rounded-lg p-2.5" data-tool="pruebas" onclick="showDevTool('pruebas')"><span class="font-bold text-[13px] flex items-center gap-1.5"><i data-lucide="flask-conical" class="text-brand-700"></i> Pruebas</span><span class="block text-slate-500 text-[12px]">pytest · Selenium (¡hoy!)</span></button>
+        </div>
+        <div id="devToolDemo" class="hidden mt-4 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4"></div>
+
+        <div class="mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="graduation-cap"></i> ¿Dónde lo estudio? (gratis)</p>
+          <ul class="text-slate-600 mt-1.5 text-[14px] grid gap-1">
+            <li class="flex gap-2"><i data-lucide="map" class="text-brand-600 mt-0.5"></i> <a href="https://roadmap.sh/devops" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline">roadmap.sh/devops</a> — el mapa de qué aprender y en qué orden.</li>
+            <li class="flex gap-2"><i data-lucide="github" class="text-brand-600 mt-0.5"></i> <a href="https://skills.github.com" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline">GitHub Skills</a> y la documentación de GitHub Actions.</li>
+            <li class="flex gap-2"><i data-lucide="container" class="text-brand-600 mt-0.5"></i> Documentación oficial de Docker · <b>freeCodeCamp</b> y YouTube.</li>
+            <li class="flex gap-2"><i data-lucide="award" class="text-brand-600 mt-0.5"></i> Certificación <b>AWS Cloud Practitioner</b> para dar el primer paso en la nube.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8c · CONTENEDORES: DOCKER Y KUBERNETES ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · La cultura · Empaquetar y orquestar</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Contenedores: <span class="text-brand-700">Docker</span> y <span class="text-brand-700">Kubernetes</span></h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Un <b>contenedor</b> es tu app + <b>todo</b> lo que necesita para correr (versión de Python, librerías…), en una <b>caja</b> que funciona igual en cualquier computador o servidor. <b>Docker</b> crea esas cajas:</p>
+        <div class="code mt-3">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> Dockerfile (código real)</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>FROM python:3.12          # 1. parte de una imagen base
+WORKDIR /app              # 2. carpeta de trabajo
+COPY . .                  # 3. copia tu código
+RUN pip install -r requirements.txt   # 4. instala
+CMD ["pytest"]            # 5. comando al arrancar</code></pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 mt-5">
+          <div class="bg-white ring-1 ring-slate-200 rounded-xl p-4">
+            <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="box" class="text-brand-600"></i> Docker</p>
+            <p class="text-slate-600 text-[14px] mt-1">Crea y corre <b>una caja</b>. Perfecto para empaquetar y mover tu app.</p>
+            <div class="flex justify-center mt-3"><div class="flex flex-col items-center justify-center bg-brand-50 ring-1 ring-brand-300 rounded-lg w-16 h-16 text-brand-700"><i data-lucide="box"></i><span class="text-[10px] font-bold mt-1">app</span></div></div>
+          </div>
+          <div class="bg-white ring-1 ring-slate-200 rounded-xl p-4">
+            <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="ship-wheel" class="text-brand-600"></i> Kubernetes</p>
+            <p class="text-slate-600 text-[14px] mt-1"><b>Dirige una flota</b> de cajas: las reinicia si se caen y crea más si hay demanda.</p>
+            <div id="kubeArea" class="flex flex-wrap gap-2 justify-center mt-3 min-h-[64px]"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-3 flex-wrap">
+          <button onclick="kubeScale()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-4 py-2.5 text-[14px] transition"><i data-lucide="trending-up" class="inline align-middle"></i> Simular demanda alta</button>
+          <button onclick="kubeReset()" class="text-slate-500 font-semibold text-[14px]"><i data-lucide="rotate-ccw" class="inline align-middle"></i> Reiniciar</button>
+        </div>
+        <div id="kubeConsole" class="term mt-3" style="min-height:90px">$ kubectl get pods   ->   pulsa “Simular demanda alta”</div>
+
+        <p class="text-slate-500 mt-4 text-[14.5px]"><i data-lucide="lightbulb" class="inline align-middle text-brand-600"></i> En una frase: <b>Docker construye las cajas; Kubernetes dirige la orquesta</b> de cajas en producción.</p>
+      </div>
+    </section>
+
+    <!-- ===== 9 · ¿QUE ES CI/CD Y UN PIPELINE? ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · La cinta transportadora</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Pipeline y CI/CD</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Un <b>pipeline</b> es una <b>cinta transportadora automática</b>: cada vez que subes código, pasa por una serie de pasos (construir → probar → desplegar) <b>sin que nadie lo haga a mano</b>.</p>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <div class="bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3"><p class="font-extrabold text-brand-700">CI</p><p class="text-[13px] text-slate-600 mt-0.5">A cada cambio: se <b>integra y se prueba</b> solo. Atrapa errores en minutos.</p></div>
+          <div class="bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3"><p class="font-extrabold text-brand-700">CD</p><p class="text-[13px] text-slate-600 mt-0.5">Si las pruebas pasan: se <b>entrega o despliega</b> solo, sin trabajo manual.</p></div>
+        </div>
+        <p class="text-slate-500 mt-4 text-[14px] font-semibold">Toca cada sigla para el detalle:</p>
+        <div class="grid gap-2 mt-3">
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="cicdBox" data-icon="git-merge" data-title="CI · Integración Continua" data-desc="Continuous Integration: cada vez que alguien sube código, se integra con el resto y se PRUEBA automáticamente. Atrapa errores en minutos, no en semanas.">
+            <i data-lucide="git-merge" class="text-brand-600"></i> CI · Integración Continua</button>
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="cicdBox" data-icon="package-check" data-title="CD · Entrega Continua" data-desc="Continuous Delivery: si las pruebas pasan, el software queda LISTO para desplegarse con un solo clic. La entrega deja de ser un evento estresante.">
+            <i data-lucide="package-check" class="text-brand-600"></i> CD · Entrega Continua</button>
+          <button class="info-btn text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-bold flex items-center gap-3" data-box="cicdBox" data-icon="rocket" data-title="CD · Despliegue Continuo" data-desc="Continuous Deployment: si TODO pasa, el código llega solo a producción, sin intervención humana. Las pruebas automatizadas son el único guardián de esa puerta.">
+            <i data-lucide="rocket" class="text-brand-600"></i> CD · Despliegue Continuo</button>
+        </div>
+        <div id="cicdBox" class="hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade"></div>
+
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase mt-6">Así corre un pipeline (estilo Jenkins)</p>
+        <div class="overflow-x-auto no-sb -mx-1 px-1 mt-3">
+          <div id="jenkinsPipe" class="flex items-stretch gap-1.5 min-w-max py-1"></div>
+        </div>
+        <button onclick="runJenkins()" class="mt-2 inline-flex items-center gap-1.5 text-brand-700 font-bold text-[14px]"><i data-lucide="play"></i> Reproducir animación</button>
+        <div class="code mt-3">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> Jenkinsfile (código real)</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>pipeline {
+  agent any
+  stages {
+    stage('Build')  { steps { sh 'npm install' } }
+    stage('Test')   { steps { sh 'pytest -v' } }   // si falla, para aqui
+    stage('Deploy') { steps { sh './deploy.sh' } }
+  }
+  post {
+    failure { echo 'Pipeline FALLO: se notifica al equipo' }
+  }
+}</code></pre>
+        </div>
+
+        <div class="mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="shield-check"></i> La regla de oro</p>
+          <p class="text-slate-600 mt-1 text-[15px]">Si una prueba falla, <b>el pipeline se detiene</b> y el código defectuoso <b>nunca llega al usuario</b>. Sin pruebas, no hay CI/CD que valga.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 9b · PIPELINE EN VIVO (PLAY) ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · Un pipeline de verdad</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Pulsa <span class="text-brand-700">Play</span> y míralo correr</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Así se ve un pipeline de CI/CD (como GitHub Actions). Cada etapa <b>solo arranca si la anterior pasó</b>.</p>
+        <div class="flex items-center gap-2 mt-4 text-[14px] flex-wrap">
+          <span class="font-semibold text-slate-500">Estado del código:</span>
+          <button id="pipeBugBtn" onclick="togglePipeBug()"></button>
+        </div>
+        <div id="livePipe" class="grid gap-2 mt-4"></div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-4 flex items-center gap-1.5"><i data-lucide="square-terminal"></i> Consola del pipeline</p>
+        <div id="liveConsole" class="term mt-1.5" style="min-height:120px"></div>
+        <div id="livePipeMsg" class="mt-3"></div>
+        <button id="livePlayBtn" onclick="runLivePipe()" class="mt-3 inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-6 py-3 transition self-start"><i data-lucide="play"></i> Ejecutar pipeline</button>
+        <p class="text-slate-500 mt-3 text-[13px]"><i data-lucide="info" class="inline align-middle"></i> Cambia a <b>“Bug introducido”</b> y vuelve a darle Play: verás en la consola cómo <b>las pruebas (JUnit) reportan el fallo</b> y el pipeline bloquea el despliegue.</p>
+      </div>
+    </section>
+
+    <!-- ===== 10 · JUEGO: ARMA 3 PIPELINES ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · Juego 2</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Arma el pipeline</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Elige un proyecto y toca los pasos <b>en orden</b>, desde el código hasta producción. <b>Cada paso te dice qué hace</b> para que entiendas la cinta.</p>
+        <div id="pipeTabs" class="flex flex-wrap gap-2 mt-4"></div>
+        <div class="mt-4">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Tu orden</p>
+          <div id="pipeOrden" class="min-h-[52px] mt-1.5 grid gap-1.5"></div>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-4">Pasos disponibles</p>
+          <div id="pipePool" class="flex flex-wrap gap-2 mt-1.5"></div>
+        </div>
+        <div class="flex items-center gap-3 mt-5 flex-wrap">
+          <button onclick="verificarPipe()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 py-3 transition"><i data-lucide="check-check" class="inline align-middle"></i> Verificar</button>
+          <button onclick="renderPipe()" class="text-slate-500 font-semibold"><i data-lucide="rotate-ccw" class="inline align-middle"></i> Reiniciar</button>
+          <span id="pipeMsg" class="font-bold text-brand-700"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 11 · EMPLEABILIDAD Y DATOS REALES ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 1 · ¿Por qué esto te conviene?</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Testing = empleabilidad</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">El QA Automation es uno de los perfiles <b>más buscados y mejor pagos</b> en tecnología. Los datos hablan:</p>
+
+        <div class="grid grid-cols-3 gap-2.5 mt-5">
+          <div class="bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3 text-center">
+            <p class="font-display font-extrabold text-2xl text-brand-700">70 %+</p>
+            <p class="text-[12px] text-slate-600 mt-1">de empresas ve el testing como prioridad estratégica</p>
+          </div>
+          <div class="bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3 text-center">
+            <p class="font-display font-extrabold text-2xl text-brand-700">+25 %</p>
+            <p class="text-[12px] text-slate-600 mt-1">crecimiento anual proyectado de la automatización de pruebas</p>
+          </div>
+          <div class="bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3 text-center">
+            <p class="font-display font-extrabold text-2xl text-brand-700">1 de 4</p>
+            <p class="text-[12px] text-slate-600 mt-1">vacantes de desarrollo menciona pruebas o QA</p>
+          </div>
+        </div>
+
+        <p class="text-sm font-bold text-slate-500 uppercase tracking-wide mt-6">Salario aprox. en Colombia (COP / mes)</p>
+        <div class="grid gap-3 mt-3">
+          <div>
+            <div class="flex justify-between text-[14px] font-semibold"><span>QA Manual</span><span class="text-slate-500">$2.5 – 4 M</span></div>
+            <div class="barwrap mt-1"><div class="barfill bg-brand-300" data-pct="22"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[14px] font-semibold"><span>QA Automation / TAE</span><span class="text-slate-500">$4.5 – 8 M</span></div>
+            <div class="barwrap mt-1"><div class="barfill bg-brand-500" data-pct="45"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[14px] font-semibold"><span>SDET / Senior</span><span class="text-slate-500">$8 – 14 M</span></div>
+            <div class="barwrap mt-1"><div class="barfill bg-brand-600" data-pct="72"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[14px] font-semibold"><span>QA Lead / Manager</span><span class="text-slate-500">$10 – 18 M</span></div>
+            <div class="barwrap mt-1"><div class="barfill bg-brand-700" data-pct="92"></div></div>
+          </div>
+        </div>
+        <p class="text-[12px] text-slate-400 mt-4 italic">Cifras aproximadas del sector (2025–2026); varían por ciudad, empresa, experiencia e inglés. Fuentes: World Quality Report y agregadores de vacantes tech.</p>
+      </div>
+    </section>
+
+    <!-- ===== 12 · EL CASO TRANSVERSAL ===== -->
+    <section class="slide bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white">
+      <div class="slide-inner">
+        <span class="inline-flex items-center gap-2 text-xs font-bold bg-white/10 ring-1 ring-white/20 rounded-full px-3 py-1.5 self-start"><i data-lucide="target"></i> ACTO 2 · MANOS A LA OBRA</span>
+        <h2 class="font-display font-extrabold text-3xl mt-4">Nuestro caso: <span class="text-emerald-300">Predictor de Ahorros</span></h2>
+        <p class="mt-3 text-white/85 text-[15.5px]">Una app real con la que vamos a trabajar: un usuario ingresa su <b>meta</b> y su <b>ahorro mensual</b>, y la app calcula <b>en cuántos meses</b> la alcanzará.</p>
+        <div class="grid sm:grid-cols-3 gap-3 mt-6">
+          <div class="bg-white/10 ring-1 ring-white/15 rounded-xl p-4"><i data-lucide="server" class="text-emerald-300"></i><p class="font-bold mt-2">Backend</p><p class="text-white/70 text-sm">API REST en Spring Boot · puerto 8080</p></div>
+          <div class="bg-white/10 ring-1 ring-white/15 rounded-xl p-4"><i data-lucide="monitor" class="text-emerald-300"></i><p class="font-bold mt-2">Frontend</p><p class="text-white/70 text-sm">Interfaz en React · puerto 5173</p></div>
+          <div class="bg-white/10 ring-1 ring-white/15 rounded-xl p-4"><i data-lucide="flask-conical" class="text-emerald-300"></i><p class="font-bold mt-2">Pruebas</p><p class="text-white/70 text-sm">Suite en Python (¡lo de hoy!)</p></div>
+        </div>
+
+        <div class="mt-6 bg-white/10 ring-1 ring-white/20 rounded-xl p-4">
+          <p class="font-bold text-emerald-300 flex items-center gap-2"><i data-lucide="help-circle"></i> ¿Por qué probamos en Python si el backend es Java?</p>
+          <p class="text-white/85 text-[14.5px] mt-1">Porque las pruebas de <b>API</b> y <b>E2E</b> miran la app <b>desde afuera</b> (por HTTP y por el navegador), como un usuario real: <b>da igual el lenguaje</b> del backend, lo que importa es que se comporte bien. Python (pytest, requests, Selenium) es el stack <b>más usado y sencillo</b> para automatizar pruebas — justo lo que hace un <b>QA Automation</b>. La lógica <i>interna</i> de Java se prueba aparte con <b>JUnit</b>.</p>
+        </div>
+
+        <p class="mt-7 text-sm font-extrabold tracking-widest text-emerald-300 uppercase flex items-center gap-2"><i data-lucide="git-fork"></i> Haz fork y clona el código</p>
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <a href="https://github.com/profejuanjosegallego/frontendCharlaPruebas" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white/10 ring-1 ring-white/20 hover:bg-white/20 rounded-xl p-4 transition">
+            <i data-lucide="github" class="text-emerald-300 shrink-0"></i>
+            <div class="min-w-0"><p class="font-bold">Frontend (React)</p><p class="text-white/60 text-[12.5px] truncate">.../frontendCharlaPruebas</p></div>
+            <i data-lucide="external-link" class="ml-auto text-white/60 shrink-0"></i>
+          </a>
+          <a href="https://github.com/profejuanjosegallego/backendCharlaPruebas" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white/10 ring-1 ring-white/20 hover:bg-white/20 rounded-xl p-4 transition">
+            <i data-lucide="github" class="text-emerald-300 shrink-0"></i>
+            <div class="min-w-0"><p class="font-bold">Backend (Spring Boot)</p><p class="text-white/60 text-[12.5px] truncate">.../backendCharlaPruebas</p></div>
+            <i data-lucide="external-link" class="ml-auto text-white/60 shrink-0"></i>
+          </a>
+        </div>
+        <ol class="mt-3 grid gap-1.5 text-white/85 text-[14.5px]">
+          <li class="flex gap-2"><span class="text-emerald-300 font-bold shrink-0">1.</span> En cada repo, pulsa <b>Fork</b> (arriba a la derecha): así tienes tu propia copia en tu cuenta de GitHub.</li>
+          <li class="flex gap-2"><span class="text-emerald-300 font-bold shrink-0">2.</span> Clónala a tu computador (reemplaza <code class="bg-white/10 px-1 rounded font-mono text-[12px]">TU-USUARIO</code> por tu usuario de GitHub):</li>
+        </ol>
+        <div class="code mt-3">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD · git clone</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>git clone https://github.com/TU-USUARIO/frontendCharlaPruebas.git
+git clone https://github.com/TU-USUARIO/backendCharlaPruebas.git</code></pre>
+        </div>
+        <p class="mt-5 text-white/80 text-[15px]"><i data-lucide="rocket" class="inline align-middle text-emerald-300"></i> Con tu fork clonado, ponemos a correr la app (backend + frontend) y luego <b>copia y pega</b> cada bloque de pruebas. Al final harás <b>push a tu fork</b> y verás tu pipeline correr. Vamos juntos.</p>
+      </div>
+    </section>
+
+    <!-- ===== 13 · TU ENTORNO EN WINDOWS ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Paso 0 · El taller</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Tu entorno en Windows</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Usaremos la <b>consola de Windows (CMD)</b>. Para abrirla: pulsa la tecla <b>Windows</b>, escribe <code class="bg-slate-100 px-1.5 rounded font-mono text-[13px]">cmd</code> y pulsa <b>Enter</b>.</p>
+        <p class="text-slate-600 mt-3 text-[15px]">Verifica que tengas las 3 herramientas (cada comando debe mostrar un número de versión):</p>
+        <div class="code mt-3">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD · verificar versiones</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>java -version
+node -v
+python --version</code></pre>
+        </div>
+        <p class="text-slate-500 mt-2 text-[13px]"><i data-lucide="corner-down-right" class="inline align-middle"></i> Java es para el backend, Node para el frontend y Python para las pruebas.</p>
+        <div class="grid sm:grid-cols-2 gap-3 mt-5">
+          <div class="flex items-center gap-3 bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5"><i data-lucide="coffee" class="text-brand-600"></i><div><p class="font-bold text-[15px]">IntelliJ IDEA</p><p class="text-slate-500 text-[13px]">para lanzar el backend</p></div></div>
+          <div class="flex items-center gap-3 bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5"><i data-lucide="code" class="text-brand-600"></i><div><p class="font-bold text-[15px]">VS Code</p><p class="text-slate-500 text-[13px]">para el frontend y las pruebas</p></div></div>
+          <div class="flex items-center gap-3 bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5"><i data-lucide="chrome" class="text-brand-600"></i><div><p class="font-bold text-[15px]">Google Chrome</p><p class="text-slate-500 text-[13px]">para las pruebas E2E (Selenium)</p></div></div>
+          <div class="flex items-center gap-3 bg-brand-50 ring-1 ring-brand-100 rounded-xl p-3.5"><i data-lucide="folder-open" class="text-brand-600"></i><div><p class="font-bold text-[15px]">Carpeta del proyecto</p><p class="text-slate-500 text-[13px]">backend · frontend · tests</p></div></div>
+        </div>
+        <p class="text-slate-500 mt-5 text-[15px]"><i data-lucide="lightbulb" class="inline align-middle text-brand-600"></i> Trabajaremos con <b>3 terminales / ventanas</b> abiertas a la vez: backend, frontend y pruebas.</p>
+      </div>
+    </section>
+
+    <!-- ===== 14 · PASO A · BACKEND DESDE INTELLIJ ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Paso A · El motor</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Lanza el backend desde IntelliJ</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">IntelliJ trae su <b>propio Maven</b>: no necesitas instalar nada extra.</p>
+        <ol class="grid gap-2.5 mt-4">
+          <li class="flex gap-3 bg-white ring-1 ring-slate-200 rounded-xl p-3.5"><span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center">1</span><span class="text-[15px]"><b>Abre IntelliJ</b> → <i>File ▸ Open</i> y selecciona la carpeta que clonaste <code class="bg-slate-100 px-1.5 rounded font-mono text-[12px]">backendCharlaPruebas</code> (es la que contiene <code class="bg-slate-100 px-1.5 rounded font-mono text-[13px]">pom.xml</code>).</span></li>
+          <li class="flex gap-3 bg-white ring-1 ring-slate-200 rounded-xl p-3.5"><span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center">2</span><span class="text-[15px]"><b>Espera</b> a que descargue las dependencias de Maven (barra inferior). La primera vez tarda unos minutos.</span></li>
+          <li class="flex gap-3 bg-white ring-1 ring-slate-200 rounded-xl p-3.5"><span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center">3</span><span class="text-[15px]">Abre <code class="bg-slate-100 px-1.5 rounded font-mono text-[13px]">SavingsPredictorApplication.java</code> y haz clic en el <b>▶ verde</b> junto a <code class="bg-slate-100 px-1.5 rounded font-mono text-[13px]">main</code> → <i>Run</i>.</span></li>
+          <li class="flex gap-3 bg-white ring-1 ring-slate-200 rounded-xl p-3.5"><span class="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center">4</span><span class="text-[15px]">Listo cuando veas en consola: <code class="bg-slate-100 px-1.5 rounded font-mono text-[12px]">Started SavingsPredictorApplication</code> y <code class="bg-slate-100 px-1.5 rounded font-mono text-[12px]">Tomcat ... port 8080</code>.</span></li>
+        </ol>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="check-circle-2"></i> Compruébalo</p>
+          <p class="text-slate-600 mt-1 text-[15px]">Abre en el navegador <code class="bg-white px-1.5 rounded font-mono text-[13px]">http://localhost:8080/api/savings/history</code> → debe responder <code class="bg-white px-1.5 rounded font-mono text-[13px]">[]</code>. ¡El motor está encendido!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 15 · PASO B · FRONTEND CON NPM ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Paso B · La cara visible</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Lanza el frontend con npm</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Deja el backend corriendo y abre una <b>segunda consola CMD</b>.</p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">1</span> Entra a la carpeta del frontend que clonaste</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>cd frontendCharlaPruebas</code></pre>
+        </div>
+        <p class="text-slate-500 mt-1 text-[13px]"><i data-lucide="corner-down-right" class="inline align-middle"></i> Truco infalible: escribe <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">cd</code> y un espacio, <b>arrastra la carpeta</b> a la consola (pone la ruta sola) y pulsa Enter.</p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">2</span> Instala las librerías <span class="font-normal text-slate-500 text-[13px]">(solo la primera vez)</span></p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>npm install</code></pre>
+        </div>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">3</span> Arranca el servidor de desarrollo</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>npm run dev</code></pre>
+        </div>
+
+        <p class="text-slate-600 mt-4 text-[15px]">Vite mostrará una dirección como esta. Ábrela en Chrome:</p>
+        <div class="term mt-3"><span class="dim">VITE v5.3.1  ready in 412 ms</span>
+
+  <span class="ok">➜  Local:   http://localhost:5173/</span>
+  <span class="dim">➜  Network: use --host to expose</span></div>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="layout-dashboard"></i> Ya tienes la app completa</p>
+          <p class="text-slate-600 mt-1 text-[15px]">Verás el <b>Predictor de Ahorros</b> en pantalla. Pruébalo: meta <b>6.000.000</b>, mensual <b>500.000</b> → <b>12 meses</b>. Backend (8080) + Frontend (5173) <b>arriba</b>. Ahora… a probarlo solos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 16 · PASO C · MONTAR EL PROYECTO PYTHON ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Nivel 0 · Prepara el laboratorio</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Monta el proyecto Python</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Las pruebas <b>las construyes tú hoy</b> (no vienen en los repos). Abre una <b>tercera consola CMD</b> y crea tu propio proyecto de pruebas con un <b>entorno virtual</b>: una cajita que aísla sus librerías.</p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">1</span> Crea la carpeta de pruebas y entra en ella</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>mkdir tests
+cd tests</code></pre>
+        </div>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">2</span> Crea el entorno virtual</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>python -m venv .venv</code></pre>
+        </div>
+        <p class="text-slate-500 mt-1 text-[13px]"><i data-lucide="corner-down-right" class="inline align-middle"></i> Se crea una carpeta <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">.venv</code> (solo la primera vez).</p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">3</span> Actívalo</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>.venv\Scripts\activate</code></pre>
+        </div>
+        <p class="text-slate-500 mt-1 text-[13px]"><i data-lucide="corner-down-right" class="inline align-middle"></i> Sabrás que funcionó cuando veas <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">(.venv)</code> al inicio de la línea.</p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">4</span> Instala las herramientas de prueba</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>pip install pytest requests selenium pytest-html</code></pre>
+        </div>
+        <p class="text-slate-500 mt-2 text-[13px] font-semibold">¿Qué instala cada paquete?</p>
+        <div class="mt-1.5 grid gap-1.5">
+          <div class="flex gap-2 text-[14px]"><code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px] shrink-0 self-start">pytest</code><span class="text-slate-600">el <b>motor</b> que ejecuta las pruebas y muestra verde (pasa) o rojo (falla).</span></div>
+          <div class="flex gap-2 text-[14px]"><code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px] shrink-0 self-start">requests</code><span class="text-slate-600">cliente <b>HTTP</b>: hace peticiones para probar la API del backend.</span></div>
+          <div class="flex gap-2 text-[14px]"><code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px] shrink-0 self-start">selenium</code><span class="text-slate-600">controla un <b>navegador real</b> (Chrome) para las pruebas E2E.</span></div>
+          <div class="flex gap-2 text-[14px]"><code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px] shrink-0 self-start">pytest-html</code><span class="text-slate-600">genera el <b>reporte</b> de resultados en un archivo HTML.</span></div>
+        </div>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-5 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">5</span> Crea el archivo de configuración <code class="bg-slate-100 px-1.5 rounded font-mono text-[13px]">pytest.ini</code></p>
+        <p class="text-slate-600 mt-1 text-[14px]">Dentro de la carpeta <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">tests</code>, crea un archivo nuevo llamado <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">pytest.ini</code> y pega esto. Es la <b>configuración</b> de pytest: define los <b>marcadores</b> (<code>unit</code>, <code>api</code>, <code>e2e</code>) que después usas para correr las pruebas por grupo.</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-cog"></i> tests/pytest.ini</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>[pytest]
+pythonpath = .
+addopts = -v
+markers =
+    unit: pruebas unitarias (sin servidores)
+    api: pruebas de la API (requiere backend)
+    e2e: pruebas de interfaz web (requiere backend + frontend)</code></pre>
+        </div>
+
+        <div class="mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="folder-tree"></i> Así quedará tu carpeta <code class="bg-white px-1.5 rounded font-mono text-[13px]">tests</code></p>
+          <p class="text-slate-600 text-[13.5px] mt-1">Esto es lo que vas a construir en los próximos niveles (los archivos y carpetas que crearás):</p>
+          <pre class="mt-2 font-mono text-[12.5px] text-slate-600 leading-relaxed overflow-x-auto no-sb">tests/
+├─ .venv/                          (entorno virtual · Nivel 0)
+├─ pytest.ini                      (configuración · Nivel 0)
+├─ savings_calculator.py           (lógica a probar · Nivel 1)
+├─ unit/  test_savings_calculator.py   (Nivel 1)
+├─ api/   test_savings_api.py          (Nivel 2)
+└─ e2e/   test_savings_web.py          (Nivel 3)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 17 · PRIMERA UNITARIA ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Nivel 1 · Unitarias (base de la pirámide)</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Tu primera prueba unitaria</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Una prueba con <b>assert</b>: si la afirmación es falsa, la prueba <b>falla</b>. Primero la lógica, luego la prueba.</p>
+        <div class="mt-3 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3.5"><p class="text-[14px] text-slate-700"><i data-lucide="target" class="inline align-middle text-brand-600"></i> <b>Objetivo:</b> comprobar que <code class="bg-white px-1 rounded font-mono text-[12px]">calcular_meses(6.000.000, 500.000)</code> devuelve <b>12</b>. Si alguien rompe esa lógica más adelante, esta prueba lo <b>avisa</b>.</p><p class="text-[13.5px] text-slate-600 mt-1.5"><i data-lucide="calculator" class="inline align-middle text-brand-600"></i> ¿Por qué 12? Porque <b>6.000.000 ÷ 500.000 = 12</b>: ahorrando 500.000 cada mes, en 12 meses juntas justo la meta (división exacta, sin redondeo).</p></div>
+        <div class="mt-3 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-3.5">
+          <p class="font-bold text-brand-800 flex items-center gap-2 text-[14.5px]"><i data-lucide="check-check"></i> Antes de empezar: ¿qué es <code class="bg-white px-1 rounded font-mono text-[12.5px]">assert</code>?</p>
+          <p class="text-slate-600 text-[14px] mt-1">Es una <b>afirmación</b>: le dices al programa <i>"esto <b>debe</b> ser verdad"</i>. Si es <b>verdadera</b> → la prueba <b>pasa</b> (verde); si es <b>falsa</b> → <b>falla</b> (rojo). Es el corazón de toda prueba. Por ejemplo, <code class="bg-white px-1 rounded font-mono text-[12px]">assert resultado == 12</code> significa <i>"exijo que el resultado sea 12"</i>.</p>
+          <p class="text-slate-500 text-[13px] mt-1.5"><i data-lucide="languages" class="inline align-middle text-brand-600"></i> El <b>assert</b> es universal: aquí lo escribimos en <b>Python</b> (pytest), pero la misma idea existe en <b>Java</b> con <b>JUnit</b>, en <b>JavaScript</b> con Jest, etc. Cambia el lenguaje, no el concepto.</p>
+        </div>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">1</span> Crea <code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px]">savings_calculator.py</code> dentro de <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">tests/</code> y pega la lógica:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> tests/savings_calculator.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>import math
+
+def calcular_meses(meta, ahorro_mensual, ahorro_inicial=0.0):
+    if meta is None or meta &lt;= 0:
+        raise ValueError("La meta debe ser mayor que cero")
+    if ahorro_mensual is None or ahorro_mensual &lt;= 0:
+        raise ValueError("El ahorro mensual debe ser mayor que cero")
+    restante = meta - ahorro_inicial
+    if restante &lt;= 0:
+        return 0
+    return math.ceil(restante / ahorro_mensual)</code></pre>
+        </div>
+        <p class="text-slate-500 mt-2 text-[13.5px] bg-slate-50 ring-1 ring-slate-200 rounded-lg px-3 py-2"><i data-lucide="info" class="inline align-middle text-brand-600"></i> <b>¿Por qué primero la lógica y luego la prueba?</b> Porque la prueba <b>importa y llama</b> a esta función: no puedes probar algo que todavía no existe. Primero creas el <b>código a probar</b>; después, el <b>examen</b> que lo verifica.</p>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">2</span> Crea la carpeta <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">unit/</code> y dentro el archivo <code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px]">test_savings_calculator.py</code>:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="flask-conical"></i> tests/unit/test_savings_calculator.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>import pytest
+pytestmark = pytest.mark.unit   # marca todo el archivo como "unit"
+
+from savings_calculator import calcular_meses
+
+def test_caso_exitoso():
+    # 6.000.000 / 500.000 = 12 meses
+    assert calcular_meses(6000000, 500000) == 12</code></pre>
+        </div>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">3</span> ¡Ahora córrelo! En la consola (con <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">(.venv)</code> activo, dentro de <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">tests/</code>):</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="terminal"></i> Terminal · CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>pytest unit/</code></pre>
+        </div>
+        <p class="text-slate-600 mt-2 text-[14px]"><i data-lucide="check-circle-2" class="inline align-middle text-brand-600"></i> Deberías ver <code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px]">1 passed</code> en verde. ¡Tu primera prueba pasa! <span class="text-slate-400">(También sirve <code class="bg-slate-100 px-1 rounded font-mono text-[11.5px]">pytest -m unit</code>, que usa el marcador.)</span></p>
+
+        <p class="text-[15px] font-bold text-brand-800 mt-5 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-rose-500 text-white text-sm flex items-center justify-center">4</span> Ahora hazla <b>fallar a propósito</b> (para ver el rojo):</p>
+        <p class="text-slate-600 mt-1 text-[14px]">Cambia el <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">12</code> por <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">10</code> en tu assert (estarías afirmando algo falso) y guarda:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> tests/unit/test_savings_calculator.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>def test_caso_exitoso():
+    assert calcular_meses(6000000, 500000) == 10   # 10 esta MAL a proposito</code></pre>
+        </div>
+        <p class="text-slate-600 mt-2 text-[14px]">Corre otra vez <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">pytest unit/</code> y verás el <b>rojo</b>:</p>
+        <div class="term mt-2"><span class="fail">FAILED unit/test_savings_calculator.py::test_caso_exitoso</span>
+
+&gt;       assert calcular_meses(6000000, 500000) == 10
+<span class="fail">E       assert 12 == 10</span>
+
+<span class="fail">============= 1 failed in 0.04s =============</span></div>
+        <p class="text-slate-600 mt-2 text-[14px]"><i data-lucide="lightbulb" class="inline align-middle text-brand-600"></i> Así se lee un fallo: te dice el <b>archivo</b>, la <b>línea</b>, lo <b>esperado</b> (10) y lo <b>real</b> (12). Un test en rojo <b>no es malo</b>: es el test haciendo su trabajo. Vuelve a poner <b>12</b> y volverá a pasar.</p>
+      </div>
+    </section>
+
+    <!-- ===== 18 · FIXTURES Y PARAMETRIZACION ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Nivel 1 · Más casos (parametrizar)</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Fixtures y parametrización</h2>
+        <p class="text-slate-600 mt-2 text-[15px]"><b>Parametrizar</b> = probar muchos casos con una sola función. Ideal para validar el escenario <b>dato inválido</b>.</p>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 leading-snug"><i data-lucide="pencil" class="inline align-middle text-brand-600"></i> Abre el <b>mismo</b> archivo <code class="bg-slate-100 px-1.5 rounded font-mono text-[12px]">tests/unit/test_savings_calculator.py</code> y <b>reemplaza</b> su contenido por esta versión con más casos:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> tests/unit/test_savings_calculator.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>import pytest
+from savings_calculator import calcular_meses
+
+pytestmark = pytest.mark.unit
+
+@pytest.mark.parametrize("meta, mensual, esperado", [
+    (1000000, 1000000, 1),
+    (1200000, 100000, 12),
+    (1000000, 300000, 4),   # redondea hacia arriba
+])
+def test_varios_casos(meta, mensual, esperado):
+    assert calcular_meses(meta, mensual) == esperado
+
+@pytest.mark.parametrize("meta, mensual", [
+    (0, 100000), (-5000, 100000), (100000, 0),
+])
+def test_datos_invalidos(meta, mensual):
+    with pytest.raises(ValueError):
+        calcular_meses(meta, mensual)</code></pre>
+        </div>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-300 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="play"></i> ¡Vuelve a correr las unitarias!</p>
+          <div class="code mt-2">
+            <div class="code-head"><span><i data-lucide="terminal"></i> Terminal · CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+            <pre><code>pytest unit/</code></pre>
+          </div>
+          <p class="text-slate-600 mt-2 text-[14px]"><i data-lucide="check-circle-2" class="inline align-middle text-brand-600"></i> Ahora deberías ver <code class="bg-white px-1.5 rounded font-mono text-[12.5px]">6 passed</code> (3 casos válidos + 3 inválidos).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 19 · API CON REQUESTS ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Nivel 2 · Integración (API)</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Pruebas de API con requests</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Ahora probamos el backend real por HTTP. Aquí aparecen <b>3 de los 4 escenarios</b>.</p>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">1</span> Crea la carpeta <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">api/</code> y dentro el archivo <code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px]">test_savings_api.py</code>:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> tests/api/test_savings_api.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>import pytest, requests
+
+pytestmark = pytest.mark.api
+URL = "http://localhost:8080/api/savings"
+
+def test_exitoso():
+    """CASO EXITOSO: una prediccion valida responde 201 y calcula 12 meses."""
+    datos = {"metaAhorro": 6000000, "ahorroMensual": 500000}
+    r = requests.post(f"{URL}/predict", json=datos)
+    assert r.status_code == 201
+    assert r.json()["mesesNecesarios"] == 12
+
+def test_dato_invalido():
+    """DATO INVALIDO: una meta negativa responde 400 (Bad Request)."""
+    r = requests.post(f"{URL}/predict", json={"metaAhorro": -1})
+    assert r.status_code == 400
+
+def test_error_de_servicio():
+    """RECURSO INEXISTENTE: pedir un id que no existe responde 404."""
+    r = requests.get(f"{URL}/999999")
+    assert r.status_code == 404</code></pre>
+        </div>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-300 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="play"></i> ¡Córrelo! (con el backend en :8080 arriba)</p>
+          <div class="code mt-2">
+            <div class="code-head"><span><i data-lucide="terminal"></i> Terminal · CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+            <pre><code>pytest api/</code></pre>
+          </div>
+          <p class="text-slate-600 mt-2 text-[14px]"><i data-lucide="check-circle-2" class="inline align-middle text-brand-600"></i> Deberías ver <code class="bg-white px-1.5 rounded font-mono text-[12.5px]">3 passed</code>. Si dice <code class="bg-white px-1.5 rounded font-mono text-[12.5px]">Connection refused</code>, ¡falta arrancar el backend!</p>
+        </div>
+        <p class="text-slate-600 mt-3 text-[14px] leading-snug"><i data-lucide="message-square-text" class="inline align-middle text-brand-600"></i> Cada prueba lleva una <b>descripción</b> (el texto entre <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">"""triple comillas"""</code>) que dice <b>qué verifica</b>. Córrelas con <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">pytest api/ -v</code> para ver el nombre de cada una.</p>
+        <div class="mt-2 bg-white ring-1 ring-slate-200 rounded-xl p-3.5">
+          <p class="font-bold text-brand-800 text-[14px]"><i data-lucide="percent" class="inline align-middle text-brand-600"></i> ¿Y los <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">[33%] [66%] [100%]</code>?</p>
+          <p class="text-slate-600 text-[13.5px] mt-1">Es el <b>progreso</b>: cuántas pruebas se han ejecutado del total. Con 3 pruebas, cada una avanza ~33% hasta llegar al 100%. El <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">PASSED</code> en verde = ese escenario pasó.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 20 · E2E CON SELENIUM ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Nivel 3 · E2E (la cima)</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Pruebas E2E con Selenium</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Selenium maneja un <b>navegador real</b>: llena el formulario, hace clic y lee el resultado, como un usuario.</p>
+        <p class="text-[15px] font-bold text-brand-800 mt-4 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-brand-600 text-white text-sm flex items-center justify-center">1</span> Crea la carpeta <code class="bg-slate-100 px-1 rounded font-mono text-[12px]">e2e/</code> y dentro el archivo <code class="bg-slate-100 px-1.5 rounded font-mono text-[12.5px]">test_savings_web.py</code>:</p>
+        <div class="code mt-2">
+          <div class="code-head"><span><i data-lucide="file-code-2"></i> tests/e2e/test_savings_web.py</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>import time
+import pytest
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+pytestmark = pytest.mark.e2e
+
+def test_flujo_exitoso():
+    driver = webdriver.Chrome()
+    driver.get("http://localhost:5173")
+    time.sleep(1)                        # pausa para VER el navegador
+
+    driver.find_element(By.ID, "metaAhorro").send_keys("6000000")
+    time.sleep(1)
+    driver.find_element(By.ID, "ahorroMensual").send_keys("500000")
+    time.sleep(1)
+    driver.find_element(By.ID, "btn-calcular").click()
+
+    WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.ID, "result-card")))
+    assert driver.find_element(By.ID, "result-meses").text == "12"
+    time.sleep(2)                        # admira el resultado antes de cerrar
+    driver.quit()</code></pre>
+        </div>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-300 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="play"></i> ¡Córrelo! (backend :8080 + frontend :5173 arriba)</p>
+          <div class="code mt-2">
+            <div class="code-head"><span><i data-lucide="terminal"></i> Terminal · CMD</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+            <pre><code>pytest e2e/</code></pre>
+          </div>
+          <p class="text-slate-600 mt-2 text-[14px]"><i data-lucide="check-circle-2" class="inline align-middle text-brand-600"></i> Se abrirá Chrome solo, llenará el formulario y verás <code class="bg-white px-1.5 rounded font-mono text-[12.5px]">1 passed</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 21 · PRUEBA DE FUEGO (terminal simulada) ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Reto final · Prueba de fuego</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Ejecuta la suite completa</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">El momento de la verdad: corremos todo e interpretamos el reporte. <b>Verde = pasa, rojo = falla.</b></p>
+        <div class="code mt-4">
+          <div class="code-head"><span><i data-lucide="terminal"></i> Terminal</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>pytest --html=reporte.html --self-contained-html</code></pre>
+        </div>
+        <div id="term" class="term mt-4">Presiona “Ejecutar” para ver la suite correr…</div>
+        <button id="runBtn" onclick="correrSuite()" class="mt-4 inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 py-3 transition self-start"><i data-lucide="play"></i> Ejecutar pruebas</button>
+        <div class="mt-4 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="file-text"></i> El reporte <code class="bg-white px-1.5 rounded font-mono text-[13px]">reporte.html</code></p>
+          <p class="text-slate-600 mt-1 text-[14px]">Ese archivo se abre en el navegador y lista <b>cada prueba</b> con su resultado, agrupadas por tipo:</p>
+          <ul class="mt-2 grid gap-1 text-[13.5px] text-slate-600">
+            <li class="flex gap-2"><i data-lucide="box" class="text-brand-600 mt-0.5"></i> <b>Unitarias:</b> que la lógica de cálculo da el número correcto.</li>
+            <li class="flex gap-2"><i data-lucide="link" class="text-brand-600 mt-0.5"></i> <b>API:</b> que el backend responde bien a cada petición (201 al crear, 400 si el dato es inválido, 404 si no existe).</li>
+            <li class="flex gap-2"><i data-lucide="globe" class="text-brand-600 mt-0.5"></i> <b>E2E:</b> que el flujo completo funciona en pantalla, como un usuario.</li>
+          </ul>
+          <p class="text-slate-500 mt-2 text-[13px]">Es el documento ideal para <b>compartir con tu equipo</b> o entregar como evidencia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 22 · CI/CD GITHUB ACTIONS ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 2 · Bonus · Integración continua</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Que se prueben solas: GitHub Actions</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Este archivo hace que las pruebas corran <b>en cada push</b>. Si fallan, <b>el código no se despliega</b>. Es tu pipeline del Juego 2, ¡pero de verdad!</p>
+        <div class="code mt-4">
+          <div class="code-head"><span><i data-lucide="git-branch"></i> .github/workflows/ci.yml</span><button class="copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copiar</button></div>
+          <pre><code>name: CI - Pruebas Automatizadas
+on:
+  push:
+    branches: [main]
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r tests/requirements.txt
+      - name: Ejecutar pruebas unitarias
+        run: pytest -m unit
+        working-directory: tests</code></pre>
+        </div>
+        <p class="text-slate-500 mt-4 text-[15px]"><i data-lucide="shield-check" class="inline align-middle text-brand-600"></i> Esto es <b>shift-left</b> en acción: el error se atrapa antes de producción.</p>
+      </div>
+    </section>
+
+    <!-- ===== 23 · MINI-QUIZ DE REPASO ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner" data-quiz>
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 3 · Horizonte digital</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Repaso relámpago</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">En el pipeline de CI, si una prueba <b>falla</b>, ¿qué debería pasar?</p>
+        <div class="grid gap-2.5 mt-5">
+          <button data-opt="0" onclick="answer(this,false)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Se ignora y se despliega igual</button>
+          <button data-opt="1" onclick="answer(this,true)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Se <b>detiene el despliegue</b> y se avisa al equipo</button>
+          <button data-opt="0" onclick="answer(this,false)" class="opt text-left bg-white ring-1 ring-slate-200 rounded-xl px-4 py-3 font-semibold hover:ring-brand-300">Se borra la prueba que molesta</button>
+        </div>
+        <div class="exp hidden mt-5 bg-brand-50 ring-1 ring-brand-200 rounded-xl p-4 text-[15px] fade">
+          <p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="shield-check"></i> ¡Exacto!</p>
+          <p class="text-slate-600 mt-1">El pipeline es el guardián: una prueba en rojo <b>bloquea</b> el despliegue. Así el código defectuoso nunca llega al usuario.</p>
+        </div>
+        <button onclick="next()" class="mt-6 inline-flex items-center gap-2 text-brand-700 font-bold self-start">Continuar <i data-lucide="arrow-right"></i></button>
+      </div>
+    </section>
+
+    <!-- ===== 24 · MIS MEMORIAS ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 3 · Lo que me llevo</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Mis memorias</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Escribe una idea clave que te llevas de hoy. Se guarda en <b>tu teléfono</b> y la puedes descargar.</p>
+        <div class="flex gap-2 mt-4">
+          <input id="memoInput" type="text" placeholder="Ej. Probar antes de desplegar ahorra dinero" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-brand-500 focus:bg-white" />
+          <button onclick="saveMemo()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-4 transition"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="memoList" class="grid gap-2 mt-4"></div>
+        <button onclick="downloadMemo()" class="mt-5 inline-flex items-center gap-2 text-brand-700 font-bold self-start"><i data-lucide="download"></i> Descargar mis memorias</button>
+      </div>
+    </section>
+
+    <!-- ===== 25 · ASISTENCIA Y EVALUACION ===== -->
+    <section class="slide bg-white">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 3 · Tu opinión cuenta</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Asistencia y evaluación</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Registra tu asistencia y cuéntanos cómo te pareció.</p>
+        <form id="evalForm" onsubmit="enviarEval(event)" class="grid gap-3 mt-5">
+          <input name="nombre" required placeholder="Nombre completo *" class="rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand-500" />
+          <select name="programa" required class="rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand-500">
+            <option value="">Programa *</option>
+            <option>Técnico en Desarrollo de Software</option>
+            <option>Técnico en Programación de Aplicaciones</option>
+            <option>Tecnólogo en Análisis y Desarrollo de Sistemas</option>
+            <option>Docente / Coordinador</option>
+            <option>Otro</option>
+          </select>
+          <select name="jornada" required class="rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand-500">
+            <option value="">Tu rol *</option>
+            <option>Egresado</option>
+            <option>Estudiante en etapa final</option>
+            <option>Docente</option>
+            <option>Coordinador</option>
+          </select>
+          <input name="correo" type="email" placeholder="Correo (opcional)" class="rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand-500" />
+          <div class="bg-white ring-1 ring-slate-200 rounded-xl p-4 grid gap-3">
+            <div class="stars flex items-center justify-between" data-k="claridad"><span class="text-sm font-semibold text-slate-600">Claridad</span><span class="flex gap-1 text-2xl text-slate-300"></span></div>
+            <div class="stars flex items-center justify-between" data-k="utilidad"><span class="text-sm font-semibold text-slate-600">Utilidad</span><span class="flex gap-1 text-2xl text-slate-300"></span></div>
+            <div class="stars flex items-center justify-between" data-k="recomienda"><span class="text-sm font-semibold text-slate-600">¿La recomiendas?</span><span class="flex gap-1 text-2xl text-slate-300"></span></div>
+          </div>
+          <textarea name="comentario" rows="2" placeholder="Comentario (opcional)" class="rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand-500"></textarea>
+          <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl py-3.5 transition flex items-center justify-center gap-2"><i data-lucide="send"></i> Enviar evaluación</button>
+          <p id="formMsg" class="text-center text-sm font-semibold"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== RECURSOS · PARA SEGUIR APRENDIENDO ===== -->
+    <section class="slide bg-slate-50">
+      <div class="slide-inner">
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase">Acto 3 · Tu camino continúa</p>
+        <h2 class="font-display font-extrabold text-2xl mt-1">Para seguir aprendiendo</h2>
+        <p class="text-slate-600 mt-2 text-[15px]">Recursos <b>gratuitos y de calidad</b> para entrenar cada tema de hoy. ¡Tócalos y guárdalos!</p>
+
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase mt-5">Pruebas y QA</p>
+        <div class="grid gap-2 mt-2">
+          <a href="https://docs.pytest.org/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="flask-conical" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">pytest · documentación oficial</p><p class="text-slate-500 text-[12.5px] truncate">docs.pytest.org — el framework que usaste hoy</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://www.selenium.dev/documentation/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="globe" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Selenium · documentación</p><p class="text-slate-500 text-[12.5px] truncate">selenium.dev — automatizar el navegador (E2E)</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://testautomationu.applitools.com/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="graduation-cap" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Test Automation University</p><p class="text-slate-500 text-[12.5px] truncate">cursos gratis de automatización de pruebas</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://www.ministryoftesting.com/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="users" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Ministry of Testing</p><p class="text-slate-500 text-[12.5px] truncate">la comunidad de QA más grande del mundo</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+        </div>
+
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase mt-5">DevOps, CI/CD y contenedores</p>
+        <div class="grid gap-2 mt-2">
+          <a href="https://roadmap.sh/devops" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="map" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Roadmap DevOps</p><p class="text-slate-500 text-[12.5px] truncate">roadmap.sh/devops — qué aprender y en qué orden</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://docs.github.com/actions" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="infinity" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">GitHub Actions (CI/CD)</p><p class="text-slate-500 text-[12.5px] truncate">docs.github.com/actions — automatiza tus pruebas</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="box" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Docker · empezar</p><p class="text-slate-500 text-[12.5px] truncate">docs.docker.com/get-started — los contenedores</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://kubernetes.io/es/docs/tutorials/kubernetes-basics/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="ship-wheel" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Kubernetes · básicos</p><p class="text-slate-500 text-[12.5px] truncate">kubernetes.io — orquestar contenedores</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+        </div>
+
+        <p class="text-xs font-extrabold tracking-widest text-brand-700 uppercase mt-5">Lenguajes</p>
+        <div class="grid gap-2 mt-2">
+          <a href="https://docs.python.org/es/3/tutorial/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="code" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">Python · tutorial oficial (español)</p><p class="text-slate-500 text-[12.5px] truncate">docs.python.org/es</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+          <a href="https://junit.org/junit5/" target="_blank" rel="noopener" class="flex items-center gap-3 bg-white ring-1 ring-slate-200 hover:ring-brand-300 rounded-xl p-3 transition"><i data-lucide="coffee" class="text-brand-600 shrink-0"></i><div class="min-w-0 flex-1"><p class="font-bold text-[14.5px]">JUnit 5 (pruebas en Java)</p><p class="text-slate-500 text-[12.5px] truncate">junit.org/junit5 — el assert, en el mundo Java</p></div><i data-lucide="external-link" class="text-slate-400 shrink-0"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 26 · CIERRE ===== -->
+    <section class="slide bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white">
+      <div class="slide-inner text-center">
+        <div class="text-5xl text-emerald-300 flex justify-center"><i data-lucide="award"></i></div>
+        <h2 class="font-display font-extrabold text-3xl mt-4">¡Lo lograste!</h2>
+        <p class="mt-3 text-white/85 text-[15.5px] max-w-md mx-auto">Entendiste el ciclo de vida, la pirámide, DevOps y CI/CD; lanzaste la app y construiste una suite con <b>unitarias, de API y E2E</b> integrada a un pipeline.</p>
+        <div class="bg-white/10 ring-1 ring-white/15 rounded-2xl p-5 mt-6 max-w-sm mx-auto">
+          <p class="text-white/70 text-sm">Tu puntaje en los juegos</p>
+          <p class="font-display font-extrabold text-4xl mt-1"><span id="scoreFinal">0</span> <span class="text-emerald-300 text-2xl">pts</span></p>
+        </div>
+        <p class="mt-6 text-white/80 text-[15px] italic">“Saber programar te permite crear software; saber probarlo automáticamente te permite garantizar que funcione.”</p>
+        <button onclick="showCelebrate()" class="mt-7 inline-flex items-center gap-2 bg-white text-brand-700 font-bold rounded-xl px-7 py-4 active:scale-95 transition shadow-lg mx-auto">Celebrar <i data-lucide="party-popper"></i></button>
+        <p class="mt-6 text-white/50 text-xs">CESDE S.A.S. · NIT 890.913.319-1 · Junio de 2026</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Barra de navegación inferior -->
+<div class="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur border-t border-brand-100">
+  <div class="max-w-760 mx-auto flex items-center justify-between px-5 py-3" style="max-width:760px;margin:0 auto">
+    <button id="prevBtn" onclick="prev()" class="inline-flex items-center gap-1 text-brand-700 font-bold px-3 py-2 rounded-lg hover:bg-brand-50 transition"><i data-lucide="chevron-left"></i> Atrás</button>
+    <span id="counter" class="text-sm font-bold text-slate-500 font-mono">1 / 31</span>
+    <button onclick="next()" class="inline-flex items-center gap-1 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-2 rounded-lg transition">Siguiente <i data-lucide="chevron-right"></i></button>
+  </div>
+</div>
+
+<script>
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+
+/* ---------- Navegación del deck ---------- */
+let idx=0;
+const track=$('#track');
+const slides=$$('.slide');
+const total=slides.length;
+function go(i){
+  idx=Math.max(0,Math.min(total-1,i));
+  track.style.transform='translateX(-'+(idx*100)+'%)';
+  $('#counter').textContent=(idx+1)+' / '+total;
+  $('#progbar').style.width=((idx+1)/total*100)+'%';
+  $('#prevBtn').style.visibility = idx===0 ? 'hidden':'visible';
+  slides[idx].scrollTop=0;
+  animateBars(slides[idx]);
+  if(slides[idx].querySelector('.devstage')) startDev(); else stopDev();
+  if(!slides[idx].querySelector('.devtool')) devToolRun++; // cancela demos de herramientas al salir
+  if(!slides[idx].querySelector('#livePipe')){ liveRunning=false; const pb=$('#livePlayBtn'); if(pb) pb.disabled=false; }
+  if(slides[idx].querySelector('#jenkinsPipe')){ renderJenkins(); runJenkins(); } else jenkinsRun++;
+  if(idx===total-1) $('#scoreFinal').textContent=score;
+}
+function next(){go(idx+1)}
+function prev(){go(idx-1)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next();
+  if(e.key==='ArrowLeft')prev();
+});
+/* Swipe táctil */
+let x0=null;
+track.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+track.addEventListener('touchend',e=>{
+  if(x0===null)return;
+  const dx=e.changedTouches[0].clientX-x0;
+  if(Math.abs(dx)>60){ dx<0?next():prev(); }
+  x0=null;
+});
+
+/* ---------- Puntaje ---------- */
+let score=0;
+function addScore(n){ score+=n; }
+
+/* ---------- Copiar código ---------- */
+function copyCode(btn){
+  const code=btn.closest('.code').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.innerHTML='<i data-lucide="check"></i> ¡Copiado!';
+    lucide.createIcons();
+    setTimeout(()=>{ btn.innerHTML='<i data-lucide="copy"></i> Copiar'; lucide.createIcons(); },1600);
+  });
+}
+
+/* ---------- Quiz genérico ---------- */
+function answer(btn,correcto){
+  const box=btn.closest('[data-quiz]');
+  if(box.dataset.done) return;
+  box.dataset.done='1';
+  $$('button[data-opt]',box).forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.opt==='1') b.classList.add('correct');
+  });
+  if(!correcto) btn.classList.add('wrong');
+  if(correcto) addScore(2);
+  const exp=$('.exp',box); if(exp) exp.classList.remove('hidden');
+}
+
+/* ---------- Botones de información (SDLC, roles, DevOps, CI/CD) ---------- */
+function infoPick(btn){
+  if(btn.classList.contains('devstage')) stopDev();
+  const id=btn.dataset.box;
+  $$('.info-btn[data-box="'+id+'"]').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const box=$('#'+id);
+  box.innerHTML='<p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="'+btn.dataset.icon+'"></i> '+btn.dataset.title+'</p><p class="text-slate-600 mt-1">'+btn.dataset.desc+'</p>';
+  box.classList.remove('hidden');
+  box.classList.remove('fade'); void box.offsetWidth; box.classList.add('fade');
+  lucide.createIcons();
+}
+
+/* ---------- Juego 1: clasifica 20 casos (U / I / E), uno por uno ---------- */
+const CASOS=[
+  {t:'Verificar que calcular_meses(6000000, 500000) devuelve 12', nivel:'U', porque:'Prueba una sola función con una entrada y una salida; no toca base de datos ni red. Es la unidad más pequeña.'},
+  {t:'Comprobar que un ahorro negativo lanza ValueError', nivel:'U', porque:'Verifica cómo reacciona una sola función ante un dato inválido, de forma totalmente aislada.'},
+  {t:'Validar que una función que formatea fechas devuelve "19/06/2026"', nivel:'U', porque:'Comprueba la salida de una función pura de formato; nada externo interviene.'},
+  {t:'Probar que aplicar_descuento(100, 10) retorna 90', nivel:'U', porque:'Una función, una operación aislada: la unidad mínima de lógica.'},
+  {t:'Verificar que validar_email("correo-sin-arroba") devuelve False', nivel:'U', porque:'Es lógica de validación dentro de una sola función, sin depender de servidores.'},
+  {t:'Comprobar que el cálculo del IVA del 19% sobre 1000 da 190', nivel:'U', porque:'Cálculo aislado de una función; corre en milisegundos y no necesita nada más.'},
+  {t:'Probar que redondear_meses(3.2) devuelve 4', nivel:'U', porque:'Prueba el redondeo de una función sola; rapidísima y sin contexto externo.'},
+  {t:'Comprobar que POST /predict responde 201 y guarda en la base de datos', nivel:'I', porque:'Involucra controlador + servicio + base de datos trabajando juntos por HTTP: varias piezas integradas.'},
+  {t:'Verificar que la API rechaza un dato inválido con código 400', nivel:'I', porque:'Recorre la capa web y la validación del backend a la vez; ya no es una función aislada.'},
+  {t:'Confirmar que GET /history devuelve la lista de predicciones guardadas', nivel:'I', porque:'Necesita la API y la base de datos coordinadas para devolver lo que se almacenó.'},
+  {t:'Probar que el servicio consulta el repositorio y trae un usuario por su id', nivel:'I', porque:'Prueba dos capas conectadas: el servicio y el repositorio (acceso a datos).'},
+  {t:'Verificar que al eliminar un registro, consultarlo luego responde 404', nivel:'I', porque:'Combina dos operaciones de la API contra la base de datos para comprobar que cooperan.'},
+  {t:'Comprobar que el backend se conecta a la base de datos y crea las tablas', nivel:'I', porque:'Valida la integración entre la aplicación y la base de datos al arrancar.'},
+  {t:'Validar que /login devuelve un token cuando las credenciales son correctas', nivel:'I', porque:'Atraviesa varias capas integradas (controlador, servicio, seguridad) por HTTP.'},
+  {t:'Llenar el formulario web, hacer clic en "Calcular" y leer el resultado', nivel:'E', porque:'Simula a un usuario real en el navegador: recorre React → API → base de datos de punta a punta.'},
+  {t:'Iniciar sesión desde el navegador y ver el panel del usuario', nivel:'E', porque:'Es el flujo completo desde la interfaz, tal como lo haría una persona.'},
+  {t:'Agregar un producto al carrito y completar la compra hasta el "¡Gracias!"', nivel:'E', porque:'Recorrido completo por varias pantallas en el navegador: extremo a extremo.'},
+  {t:'Abrir la app, ir al historial y ver la última predicción en pantalla', nivel:'E', porque:'Navega por la interfaz real verificando lo que efectivamente ve el usuario.'},
+  {t:'Enviar el formulario vacío y ver el mensaje de error en la interfaz', nivel:'E', porque:'Comprueba la reacción visible en pantalla ante una acción del usuario: es E2E.'},
+  {t:'Registrar un usuario nuevo desde la web y ver la pantalla de bienvenida', nivel:'E', porque:'Flujo completo de registro desde el navegador hasta la pantalla final.'},
+];
+const NIV={U:'Unitaria',I:'Integración',E:'E2E'};
+let clasIdx=0, clasOk=0, clasDone=false;
+function renderClas(){
+  const card=$('#clasCard'); if(!card) return;
+  clasDone=false;
+  const c=CASOS[clasIdx];
+  $('#clasProg').textContent='Caso '+(clasIdx+1)+' / '+CASOS.length;
+  $('#clasScore').textContent='Aciertos: '+clasOk;
+  card.innerHTML='<div class="bg-white ring-1 ring-slate-200 rounded-2xl p-5 shadow-sm fade">'+
+    '<p class="text-[16px] font-semibold leading-snug">'+c.t+'</p>'+
+    '<div id="clasOpts" class="grid grid-cols-3 gap-2 mt-4">'+
+      ['U','I','E'].map(n=>'<button class="lvl-btn ring-1 ring-slate-300 rounded-xl px-2 py-3 font-extrabold text-lg" data-n="'+n+'" onclick="clasAnswer(\''+n+'\')">'+n+'<span class="block text-[11px] font-medium text-slate-400 mt-0.5">'+NIV[n]+'</span></button>').join('')+
+    '</div>'+
+    '<div id="clasExp" class="hidden mt-4"></div>'+
+  '</div>';
+  lucide.createIcons();
+}
+function clasAnswer(n){
+  if(clasDone) return; clasDone=true;
+  const c=CASOS[clasIdx];
+  const opts=$$('#clasOpts .lvl-btn');
+  opts.forEach(b=>{ b.disabled=true; if(b.dataset.n===n) b.classList.add('sel'); });
+  const exp=$('#clasExp'); exp.classList.remove('hidden');
+  exp.innerHTML='<p class="text-slate-400 text-sm pulse flex items-center gap-2"><i data-lucide="loader-circle"></i> Analizando tu respuesta…</p>';
+  lucide.createIcons();
+  setTimeout(()=>{
+    const correcto=(n===c.nivel);
+    opts.forEach(b=>{
+      b.classList.remove('sel');
+      if(b.dataset.n===c.nivel) b.classList.add('ok');
+      else if(b.dataset.n===n) b.classList.add('bad');
+    });
+    if(correcto) clasOk++;
+    $('#clasScore').textContent='Aciertos: '+clasOk;
+    const last=clasIdx>=CASOS.length-1;
+    exp.innerHTML='<div class="rounded-xl p-4 fade '+(correcto?'bg-brand-50 ring-1 ring-brand-200':'bg-rose-50 ring-1 ring-rose-200')+'">'+
+        '<p class="font-bold flex items-center gap-2 '+(correcto?'text-brand-800':'text-rose-700')+'">'+
+          '<i data-lucide="'+(correcto?'check-circle-2':'x-circle')+'"></i> '+(correcto?'¡Correcto!':'Casi… la respuesta es '+NIV[c.nivel])+'</p>'+
+        '<p class="text-slate-600 mt-1 text-[15px]"><b>'+c.nivel+' · '+NIV[c.nivel]+':</b> '+c.porque+'</p>'+
+      '</div>'+
+      '<button onclick="clasNext()" class="mt-4 inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl px-5 py-3 transition">'+(last?'Ver resultado':'Siguiente caso')+' <i data-lucide="arrow-right"></i></button>';
+    lucide.createIcons();
+  },900);
+}
+function clasNext(){
+  if(clasIdx>=CASOS.length-1){ clasFin(); return; }
+  clasIdx++; renderClas();
+}
+function clasFin(){
+  addScore(clasOk);
+  $('#clasProg').textContent='Completado';
+  $('#clasScore').textContent='Aciertos: '+clasOk;
+  $('#clasCard').innerHTML='<div class="bg-brand-50 ring-1 ring-brand-200 rounded-2xl p-6 text-center fade">'+
+    '<div class="text-4xl text-brand-600 flex justify-center"><i data-lucide="trophy"></i></div>'+
+    '<p class="font-display font-extrabold text-3xl mt-2">'+clasOk+' / '+CASOS.length+'</p>'+
+    '<p class="text-slate-600 mt-1 text-[15px]">'+(clasOk>=15?'¡Dominas la pirámide de pruebas!':'¡Buen intento! Repasa los niveles y vuelve a jugar.')+'</p>'+
+    '<button onclick="clasReset()" class="mt-4 inline-flex items-center gap-2 text-brand-700 font-bold"><i data-lucide="rotate-ccw"></i> Jugar de nuevo</button>'+
+  '</div>';
+  lucide.createIcons();
+  if(clasOk>=15) confetti();
+}
+function clasReset(){ clasIdx=0; clasOk=0; renderClas(); }
+
+/* ---------- Juego 2: arma 3 pipelines ---------- */
+const PIPES={
+  front:{nombre:'Frontend (React)', icon:'monitor', pasos:[
+    {c:'git push',            d:'Subes tu código al repositorio y arranca el pipeline.'},
+    {c:'npm install',         d:'Descarga las librerías que usa el proyecto.'},
+    {c:'npm run lint',        d:'Revisa el estilo y posibles errores del código.'},
+    {c:'npm test',            d:'Corre las pruebas automáticas del frontend.'},
+    {c:'npm run build',       d:'Compila la app a archivos listos para producción.'},
+    {c:'Deploy a Vercel / CDN', d:'Publica la web para los usuarios.'}]},
+  back:{nombre:'Backend (Spring Boot)', icon:'server', pasos:[
+    {c:'git push',            d:'Subes el código y se dispara el pipeline.'},
+    {c:'mvn compile',         d:'Compila el código Java.'},
+    {c:'mvn test',            d:'Ejecuta pruebas unitarias y de integración.'},
+    {c:'Análisis de calidad', d:'Revisa calidad y seguridad (p. ej. SonarQube).'},
+    {c:'Empaquetar (.jar / Docker)', d:'Crea el artefacto que se va a desplegar.'},
+    {c:'Deploy al servidor',  d:'Publica el backend en producción.'}]},
+  datos:{nombre:'Analítica de datos (Python)', icon:'bar-chart-3', pasos:[
+    {c:'git push',            d:'Subes el script o notebook al repositorio.'},
+    {c:'pip install -r requirements', d:'Instala las librerías de Python.'},
+    {c:'Validar los datos',   d:'Verifica que los datos de entrada estén correctos.'},
+    {c:'pytest',              d:'Prueba que el procesamiento funcione bien.'},
+    {c:'Entrenar / ejecutar el modelo', d:'Corre el análisis o entrena el modelo.'},
+    {c:'Publicar dashboard',  d:'Comparte los resultados o las gráficas.'}]}
+};
+let pipeActual='front', pipeSel=[];
+function renderPipeTabs(){
+  const tabs=$('#pipeTabs'); if(!tabs) return; tabs.innerHTML='';
+  Object.keys(PIPES).forEach(k=>{
+    const b=document.createElement('button');
+    b.className='tab ring-1 ring-slate-300 bg-white rounded-lg px-3 py-2 text-sm font-bold inline-flex items-center gap-1.5'+(k===pipeActual?' sel':'');
+    b.innerHTML='<i data-lucide="'+PIPES[k].icon+'"></i> '+PIPES[k].nombre;
+    b.onclick=()=>{ pipeActual=k; renderPipeTabs(); renderPipe(); };
+    tabs.appendChild(b);
+  });
+  lucide.createIcons();
+}
+function renderPipe(){
+  pipeSel=[];
+  if(!$('#pipeOrden')) return;
+  $('#pipeOrden').innerHTML='';
+  $('#pipeMsg').textContent='';
+  const pool=$('#pipePool'); pool.innerHTML='';
+  const pasos=PIPES[pipeActual].pasos;
+  pasos.map((p,i)=>({p,i})).sort(()=>Math.random()-0.5).forEach(({p,i})=>{
+    const b=document.createElement('button');
+    b.className='chip text-left bg-brand-50 ring-1 ring-brand-200 rounded-lg px-3 py-2 w-full sm:w-auto sm:max-w-[230px]';
+    b.dataset.i=i;
+    b.innerHTML='<span class="block font-bold text-sm text-brand-800">'+p.c+'</span><span class="block text-[12px] text-brand-700/70 font-medium leading-snug">'+p.d+'</span>';
+    b.onclick=()=>addPipe(b);
+    pool.appendChild(b);
+  });
+}
+function addPipe(b){
+  b.disabled=true; b.style.opacity=.35;
+  pipeSel.push(Number(b.dataset.i));
+  const p=PIPES[pipeActual].pasos[b.dataset.i];
+  const o=$('#pipeOrden');
+  const row=document.createElement('div');
+  row.className='pipe-row flex items-center gap-2 bg-white ring-1 ring-slate-200 rounded-lg px-3 py-2 transition';
+  row.innerHTML='<span class="text-brand-600 font-mono font-bold shrink-0">'+pipeSel.length+'.</span>'+
+    '<span class="flex-1"><span class="block font-semibold text-sm">'+p.c+'</span><span class="block text-[12px] text-slate-500 leading-snug">'+p.d+'</span></span>'+
+    '<span class="shrink-0" data-st></span>';
+  o.appendChild(row);
+}
+function verificarPipe(){
+  const pasos=PIPES[pipeActual].pasos;
+  const rows=$$('#pipeOrden .pipe-row');
+  let correct=0;
+  rows.forEach((row,k)=>{
+    const good=pipeSel[k]===k;
+    if(good) correct++;
+    row.classList.remove('ring-slate-200','ring-emerald-400','ring-rose-400','bg-white','bg-emerald-50','bg-rose-50');
+    row.classList.add(good?'ring-emerald-400':'ring-rose-400', good?'bg-emerald-50':'bg-rose-50');
+    const st=row.querySelector('[data-st]');
+    if(st) st.innerHTML='<i data-lucide="'+(good?'check':'x')+'" class="'+(good?'text-emerald-600':'text-rose-500')+'"></i>';
+  });
+  const all=correct===pasos.length && rows.length===pasos.length;
+  const msg=$('#pipeMsg');
+  msg.textContent= all ? '¡Pipeline correcto!' : correct+' de '+pasos.length+' en su lugar · corrige los pasos en rojo';
+  msg.className='font-bold '+(all?'text-brand-700':'text-rose-600');
+  lucide.createIcons();
+  if(all){ addScore(3); confetti(); }
+}
+
+/* ---------- DevOps: ciclo animado ---------- */
+let devTimer=null, devI=0;
+function startDev(){
+  stopDev();
+  const els=$$('.devstage'); if(!els.length) return;
+  devI=0;
+  devTimer=setInterval(()=>{
+    els.forEach(e=>e.classList.remove('cyc'));
+    els[devI%els.length].classList.add('cyc');
+    devI++;
+  },700);
+}
+function stopDev(){ if(devTimer){ clearInterval(devTimer); devTimer=null; } $$('.devstage').forEach(e=>e.classList.remove('cyc')); }
+
+/* ---------- Pipeline en vivo (simulado, con Play) ---------- */
+const LIVE=[
+  {n:'Checkout del código', i:'git-branch',
+    log:['$ git clone .../backendCharlaPruebas.git','Receiving objects: 100% (214/214), done.','Resolving deltas: 100% (88/88), done.','-> rama main lista para construir']},
+  {n:'Compilar · Maven (Java 17)', i:'package',
+    log:['$ mvn -q compile','[INFO] Scanning for projects...','[INFO] Building savings-predictor 1.0.0','[INFO] Compiling 9 source files to target/classes','[INFO] BUILD SUCCESS  (8.4 s)']},
+  {n:'Pruebas · JUnit (mvn test)', i:'flask-conical', test:true,
+    log:['$ mvn -q test','[INFO] Running co.edu.cesde.savings.SavingsServiceTest','[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0','[INFO] BUILD SUCCESS  (11.2 s)'],
+    failLog:['$ mvn -q test','[INFO] Running co.edu.cesde.savings.SavingsServiceTest','[ERROR] calcularMeses_casoExitoso:34 expected: <12> but was: <11>','[ERROR] Tests run: 12, Failures: 1, Errors: 0','[INFO] BUILD FAILURE']},
+  {n:'Empaquetar (.jar)', i:'archive',
+    log:['$ mvn -q package -DskipTests','[INFO] Building jar: target/savings-predictor.jar','[INFO] BUILD SUCCESS']},
+  {n:'Construir imagen Docker', i:'box',
+    log:['$ docker build -t savings:latest .','Step 1/5 : FROM eclipse-temurin:17-jre','Step 5/5 : ENTRYPOINT ["java","-jar","app.jar"]','=> imagen savings:latest creada']},
+  {n:'Deploy a producción', i:'rocket',
+    log:['$ deploy --prod','desplegando savings:latest...','=> En vivo: https://savings.cesde.app']},
+];
+let pipeBug=false, liveRunning=false;
+function renderLivePipe(){
+  const cont=$('#livePipe'); if(!cont) return;
+  cont.innerHTML='';
+  LIVE.forEach((s,k)=>{
+    const el=document.createElement('div');
+    el.className='live-stage flex items-center gap-3 rounded-xl px-4 py-3 ring-1 bg-white ring-slate-200';
+    el.dataset.k=k; if(s.test) el.dataset.test='1';
+    el.innerHTML='<i data-lucide="'+s.i+'" class="text-slate-400 shrink-0"></i>'+
+      '<span class="font-semibold text-[15px] flex-1">'+s.n+'</span>'+
+      '<span class="shrink-0" data-st><i data-lucide="circle" class="text-slate-300"></i></span>';
+    cont.appendChild(el);
+  });
+  $('#livePipeMsg').innerHTML='';
+  const con=$('#liveConsole'); if(con) con.innerHTML='<span class="dim">$ esperando… pulsa “Ejecutar pipeline”</span>';
+  lucide.createIcons();
+}
+function setLive(el,state){
+  const map={
+    idle:['bg-white ring-slate-200','<i data-lucide="circle" class="text-slate-300"></i>'],
+    run:['bg-amber-50 ring-amber-300','<i data-lucide="loader-circle" class="text-amber-500 spin"></i>'],
+    ok:['bg-emerald-50 ring-emerald-300','<i data-lucide="check-circle-2" class="text-emerald-600"></i>'],
+    fail:['bg-rose-50 ring-rose-300','<i data-lucide="x-circle" class="text-rose-500"></i>'],
+    blocked:['bg-slate-100 ring-slate-200 opacity-60','<i data-lucide="lock" class="text-slate-400"></i>']
+  };
+  el.className='live-stage flex items-center gap-3 rounded-xl px-4 py-3 ring-1 '+map[state][0];
+  el.querySelector('[data-st]').innerHTML=map[state][1];
+}
+function paintBugBtn(){
+  const b=$('#pipeBugBtn'); if(!b) return;
+  if(pipeBug){
+    b.className='inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-bold bg-rose-50 text-rose-700 ring-1 ring-rose-300 transition';
+    b.innerHTML='<i data-lucide="bug"></i> Bug introducido · una prueba falla';
+  }else{
+    b.className='inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-bold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-300 transition';
+    b.innerHTML='<i data-lucide="check-circle-2"></i> Código correcto · las pruebas pasan';
+  }
+  lucide.createIcons();
+}
+function togglePipeBug(){
+  if(liveRunning) return;
+  pipeBug=!pipeBug;
+  paintBugBtn();
+  renderLivePipe();
+}
+function logLine(text,cls){
+  const con=$('#liveConsole'); if(!con) return;
+  const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=text;
+  con.appendChild(d); con.scrollTop=con.scrollHeight;
+}
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+/* ---------- Pipeline estilo Jenkins · animado fase por fase ---------- */
+const JENKINS=[{n:'Checkout',d:'6s'},{n:'Build',d:'23s'},{n:'Test',d:'41s'},{n:'Deploy',d:'12s'}];
+let jenkinsRun=0;
+function renderJenkins(){
+  const c=$('#jenkinsPipe'); if(!c) return;
+  c.innerHTML='';
+  JENKINS.forEach((s,k)=>{
+    if(k>0){ const ch=document.createElement('i'); ch.setAttribute('data-lucide','chevron-right'); ch.className='self-center text-slate-300 shrink-0'; c.appendChild(ch); }
+    const el=document.createElement('div');
+    el.className='jstage w-24 rounded-lg overflow-hidden ring-1 ring-slate-200 shrink-0'; el.dataset.k=k;
+    el.innerHTML='<div class="jhead bg-slate-200 text-slate-500 text-[10.5px] font-bold px-2 py-1 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span> en espera</div><div class="bg-white px-2 py-2 text-center"><p class="font-bold text-[12.5px]">'+s.n+'</p><p class="jdur text-[10.5px] text-slate-400">&nbsp;</p></div>';
+    c.appendChild(el);
+  });
+  lucide.createIcons();
+}
+function setJStage(el,state,dur){
+  const head=el.querySelector('.jhead'), durEl=el.querySelector('.jdur');
+  el.classList.remove('ring-slate-200','ring-amber-300','ring-emerald-300');
+  if(state==='run'){
+    el.classList.add('ring-amber-300');
+    head.className='jhead bg-amber-500 text-white text-[10.5px] font-bold px-2 py-1 flex items-center gap-1';
+    head.innerHTML='<i data-lucide="loader-circle" class="spin"></i> corriendo';
+  }else if(state==='done'){
+    el.classList.add('ring-emerald-300');
+    head.className='jhead bg-emerald-500 text-white text-[10.5px] font-bold px-2 py-1 flex items-center gap-1';
+    head.innerHTML='<i data-lucide="check"></i> OK';
+    if(durEl) durEl.textContent=dur;
+  }else{
+    el.classList.add('ring-slate-200');
+    head.className='jhead bg-slate-200 text-slate-500 text-[10.5px] font-bold px-2 py-1 flex items-center gap-1';
+    head.innerHTML='<span class="w-2 h-2 rounded-full bg-slate-400"></span> en espera';
+    if(durEl) durEl.innerHTML='&nbsp;';
+  }
+  lucide.createIcons();
+}
+async function runJenkins(){
+  const c=$('#jenkinsPipe'); if(!c) return;
+  const run=++jenkinsRun;
+  if(!c.querySelector('.jstage')) renderJenkins();
+  const stages=$$('.jstage',c);
+  stages.forEach(s=>setJStage(s,'idle'));
+  for(let i=0;i<stages.length;i++){
+    if(run!==jenkinsRun) return;
+    setJStage(stages[i],'run');
+    await wait(950);
+    if(run!==jenkinsRun) return;
+    setJStage(stages[i],'done',JENKINS[i].d);
+    await wait(300);
+  }
+}
+
+async function streamLog(lines){
+  for(const ln of lines){
+    if(!liveRunning) return;
+    let c='';
+    if(ln.indexOf('$')===0) c='dim';
+    else if(ln.indexOf('[ERROR]')>-1||ln.indexOf('FAILURE')>-1||ln.indexOf('FAILED')===0) c='fail';
+    else if(ln.indexOf('SUCCESS')>-1||ln.indexOf('=>')===0||ln.indexOf('->')===0||ln.indexOf('passed')>-1) c='ok';
+    else if(ln.indexOf('[INFO]')===0) c='dim';
+    logLine(ln,c);
+    await wait(520);
+  }
+}
+async function runLivePipe(){
+  const stages=$$('#livePipe .live-stage'); if(!stages.length||liveRunning) return;
+  liveRunning=true;
+  $('#livePlayBtn').disabled=true;
+  $('#livePipeMsg').innerHTML='';
+  $('#liveConsole').innerHTML='';
+  stages.forEach(s=>setLive(s,'idle')); lucide.createIcons();
+  for(let i=0;i<stages.length;i++){
+    if(!liveRunning) break;
+    const el=stages[i], data=LIVE[i], bug=(data.test && pipeBug);
+    setLive(el,'run'); lucide.createIcons(); el.scrollIntoView({block:'nearest',behavior:'smooth'});
+    await streamLog(bug ? data.failLog : data.log);
+    if(!liveRunning) break;
+    await wait(420);
+    if(bug){
+      setLive(el,'fail');
+      for(let j=i+1;j<stages.length;j++) setLive(stages[j],'blocked');
+      logLine('','');
+      logLine('✗ Pipeline DETENIDO en las pruebas · Empaquetar, Imagen y Deploy bloqueados','fail');
+      $('#livePipeMsg').innerHTML='<div class="bg-rose-50 ring-1 ring-rose-200 rounded-xl p-4 fade"><p class="font-bold text-rose-700 flex items-center gap-2"><i data-lucide="shield-x"></i> Pipeline detenido</p><p class="text-slate-600 mt-1 text-[15px]">JUnit reportó <b>1 prueba fallida</b> (esperaba 12, obtuvo 11), así que el código con el bug <b>nunca llega al usuario</b>. Corrige y vuelve a subir. Eso es CI/CD protegiéndote.</p></div>';
+      lucide.createIcons(); liveRunning=false; $('#livePlayBtn').disabled=false; return;
+    }
+    setLive(el,'ok'); lucide.createIcons();
+  }
+  if(liveRunning){
+    logLine('','');
+    logLine('✓ Desplegado en producción con éxito','ok');
+    $('#livePipeMsg').innerHTML='<div class="bg-emerald-50 ring-1 ring-emerald-200 rounded-xl p-4 fade"><p class="font-bold text-emerald-700 flex items-center gap-2"><i data-lucide="party-popper"></i> ¡Desplegado! Todo pasó y el código llegó a producción.</p></div>';
+    lucide.createIcons(); confetti(); addScore(1);
+  }
+  liveRunning=false; $('#livePlayBtn').disabled=false;
+}
+
+/* ---------- ¿Quién hace DevOps? · herramientas en acción ---------- */
+const DEVTOOLS={
+  versiones:{t:'Control de versiones · Git + GitHub', icon:'git-branch', demo:'term',
+    d:'Guarda la HISTORIA de tu código: cada cambio queda registrado y puedes volver atrás o trabajar en equipo sin pisarse.',
+    lines:[{t:'$ git add .',c:'dim'},{t:'$ git commit -m "agrega validacion"',c:'dim'},{t:'[main 9f3a1c] 1 archivo cambiado',c:''},{t:'$ git push origin main',c:'dim'},{t:'-> Subido a GitHub ✓',c:'ok'}]},
+  cicd:{t:'CI/CD · GitHub Actions', icon:'infinity', demo:'stages',
+    d:'A cada push, una cinta automática compila, prueba y despliega tu código. Sin tocar nada a mano.',
+    stages:['Compilar','Probar','Desplegar']},
+  contenedores:{t:'Contenedores · Docker', icon:'box', demo:'term',
+    d:'Empaqueta tu app con TODO lo que necesita para correr igual en cualquier computador o servidor.',
+    lines:[{t:'$ docker build -t miapp .',c:'dim'},{t:'Step 1/4 : FROM python:3.12',c:'dim'},{t:'Step 4/4 : CMD ["python","app.py"]',c:'dim'},{t:'$ docker run -p 8080:8080 miapp',c:'dim'},{t:'-> Contenedor corriendo en :8080 ✓',c:'ok'}]},
+  nube:{t:'Nube · AWS / Azure / GCP', icon:'cloud', demo:'term',
+    d:'Servidores que se alquilan por minutos y crecen solos según la demanda. Tu app vive aquí, disponible 24/7.',
+    lines:[{t:'$ deploy --prod',c:'dim'},{t:'subiendo artefacto...',c:'dim'},{t:'aprovisionando servidor...',c:'dim'},{t:'escalando a 3 instancias...',c:'dim'},{t:'-> En vivo: https://miapp.cloud ✓',c:'ok'}]},
+  monitoreo:{t:'Monitoreo · Grafana / Prometheus', icon:'activity', demo:'bars',
+    d:'Vigila la salud del sistema EN TIEMPO REAL: si algo se cae o se pone lento, el equipo se entera al instante.',
+    bars:[{n:'CPU'},{n:'Memoria'},{n:'Peticiones / s'}]},
+  pruebas:{t:'Pruebas · pytest / Selenium', icon:'flask-conical', demo:'term',
+    d:'El guardián de la calidad: corren solas y avisan si algo se rompió. Justamente lo que aprendes hoy.',
+    lines:[{t:'$ pytest',c:'dim'},{t:'unit/ ........        [ 47%]',c:'ok'},{t:'api/ .....            [ 76%]',c:'ok'},{t:'e2e/ ....             [100%]',c:'ok'},{t:'-> 17 passed ✓',c:'ok'}]}
+};
+let devToolRun=0;
+function isCurrentTool(run){ return run===devToolRun; }
+function showDevTool(key){
+  const run=++devToolRun;
+  $$('.devtool').forEach(c=>c.classList.toggle('sel', c.dataset.tool===key));
+  const tool=DEVTOOLS[key];
+  const box=$('#devToolDemo');
+  box.innerHTML='<p class="font-bold text-brand-800 flex items-center gap-2"><i data-lucide="'+tool.icon+'"></i> '+tool.t+'</p>'+
+    '<p class="text-slate-600 mt-1 text-[14.5px]">'+tool.d+'</p>'+
+    '<div id="devToolAnim" class="mt-3"></div>';
+  box.classList.remove('hidden');
+  lucide.createIcons();
+  const anim=$('#devToolAnim');
+  if(tool.demo==='term') runTermDemo(anim,tool.lines,run);
+  else if(tool.demo==='stages') runStagesDemo(anim,tool.stages,run);
+  else if(tool.demo==='bars') runBarsDemo(anim,tool.bars,run);
+}
+function runTermDemo(el,lines,run){
+  el.className='term'; el.innerHTML=''; let i=0;
+  (function step(){
+    if(!isCurrentTool(run)||i>=lines.length) return;
+    const l=lines[i]; const d=document.createElement('div'); if(l.c) d.className=l.c; d.textContent=l.t;
+    el.appendChild(d); el.scrollTop=el.scrollHeight; i++;
+    setTimeout(step,600);
+  })();
+}
+function runStagesDemo(el,stages,run){
+  el.className='grid gap-2';
+  el.innerHTML=stages.map((s,k)=>'<div class="dtstage flex items-center gap-2 bg-white ring-1 ring-slate-200 rounded-lg px-3 py-2" data-k="'+k+'"><span class="dot w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span><span class="text-sm font-semibold">'+s+'</span></div>').join('');
+  let i=0;
+  (function step(){
+    if(!isCurrentTool(run)||i>=stages.length) return;
+    const row=el.querySelector('.dtstage[data-k="'+i+'"]');
+    row.classList.add('bg-emerald-50','ring-emerald-300');
+    row.querySelector('.dot').className='dot w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+    i++; setTimeout(step,650);
+  })();
+}
+function runBarsDemo(el,bars,run){
+  el.className='grid gap-2.5';
+  el.innerHTML=bars.map(b=>'<div><p class="text-[12px] font-semibold text-slate-600">'+b.n+'</p><div class="barwrap mt-1"><div class="barfill bg-brand-500"></div></div></div>').join('');
+  const fills=$$('.barfill',el);
+  (function tick(){
+    if(!isCurrentTool(run)) return;
+    fills.forEach(f=>{ f.style.width=(25+Math.floor(Math.random()*70))+'%'; });
+    setTimeout(tick,900);
+  })();
+}
+
+/* ---------- Docker / Kubernetes · escalado ---------- */
+let kubeN=1;
+function kubeBox(){
+  const d=document.createElement('div');
+  d.className='fade flex flex-col items-center justify-center bg-brand-50 ring-1 ring-brand-300 rounded-lg w-14 h-14 text-brand-700';
+  d.innerHTML='<i data-lucide="box"></i><span class="text-[9px] font-bold mt-0.5">pod</span>';
+  return d;
+}
+function renderKube(){
+  const a=$('#kubeArea'); if(!a) return;
+  a.innerHTML='';
+  for(let i=0;i<kubeN;i++) a.appendChild(kubeBox());
+  lucide.createIcons();
+}
+function kubeLog(t,c){ const con=$('#kubeConsole'); if(!con) return; const d=document.createElement('div'); if(c) d.className=c; d.textContent=t; con.appendChild(d); con.scrollTop=con.scrollHeight; }
+function kubeScale(){
+  const target=5; const con=$('#kubeConsole'); if(con) con.innerHTML='';
+  kubeLog('$ kubectl scale deployment/miapp --replicas=5','dim');
+  let i=kubeN;
+  (function add(){
+    if(i>=target){ kubeLog('-> 5/5 pods Running ✓','ok'); return; }
+    i++; kubeN=i; renderKube();
+    kubeLog('pod miapp-'+(1000+Math.floor(Math.random()*9000))+'   Running','ok');
+    setTimeout(add,600);
+  })();
+}
+function kubeReset(){ kubeN=1; renderKube(); const con=$('#kubeConsole'); if(con) con.textContent='$ kubectl get pods   ->   pulsa “Simular demanda alta”'; }
+
+/* ---------- Barras de estadísticas ---------- */
+function animateBars(slideEl){
+  $$('.barfill',slideEl).forEach(b=>{ b.style.width='0%'; void b.offsetWidth; b.style.width=(b.dataset.pct||0)+'%'; });
+}
+
+/* ---------- Terminal simulada ---------- */
+const LINEAS=[
+  {t:'$ pytest --html=reporte.html',c:'dim',d:300},
+  {t:'platform win32 -- Python 3.12, pytest-8.2',c:'dim',d:500},
+  {t:'collected 17 items',c:'dim',d:500},
+  {t:'',c:'',d:200},
+  {t:'unit/test_savings_calculator.py ........  [ 47%]',c:'ok',d:700},
+  {t:'api/test_savings_api.py .....             [ 76%]',c:'ok',d:700},
+  {t:'e2e/test_savings_web.py ....              [100%]',c:'ok',d:700},
+  {t:'',c:'',d:200},
+  {t:'===== 17 passed in 4.21s =====',c:'ok',d:300},
+];
+function correrSuite(){
+  const term=$('#term'); term.innerHTML=''; $('#runBtn').disabled=true;
+  let i=0;
+  (function paso(){
+    if(i>=LINEAS.length){ $('#runBtn').disabled=false; confetti(); addScore(2); return; }
+    const l=LINEAS[i];
+    const span=document.createElement('div');
+    if(l.c) span.className=l.c;
+    span.textContent=l.t;
+    term.appendChild(span);
+    term.scrollTop=term.scrollHeight;
+    i++;
+    setTimeout(paso,l.d);
+  })();
+}
+
+/* ---------- Memorias (localStorage) ---------- */
+const MK='memorias_pruebas_python';
+function getMemos(){ try{return JSON.parse(localStorage.getItem(MK))||[]}catch(e){return[]} }
+function renderMemos(){
+  const list=$('#memoList'); const m=getMemos(); list.innerHTML='';
+  m.forEach((txt,i)=>{
+    const d=document.createElement('div');
+    d.className='flex items-center gap-2 bg-brand-50 ring-1 ring-brand-100 rounded-xl px-4 py-2.5';
+    d.innerHTML='<i data-lucide="sparkles" class="text-brand-600"></i><span class="flex-1 text-[15px]">'+txt+'</span><button onclick="delMemo('+i+')" class="text-slate-400"><i data-lucide="trash-2"></i></button>';
+    list.appendChild(d);
+  });
+  lucide.createIcons();
+}
+function saveMemo(){
+  const inp=$('#memoInput'); const v=inp.value.trim(); if(!v)return;
+  const m=getMemos(); m.push(v); localStorage.setItem(MK,JSON.stringify(m));
+  inp.value=''; renderMemos();
+}
+function delMemo(i){ const m=getMemos(); m.splice(i,1); localStorage.setItem(MK,JSON.stringify(m)); renderMemos(); }
+function downloadMemo(){
+  const m=getMemos(); if(!m.length){alert('Aún no tienes memorias guardadas');return;}
+  const blob=new Blob(['Mis memorias del Bootcamp de Pruebas con Python\n\n'+m.map((x,i)=>(i+1)+'. '+x).join('\n')],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mis-memorias.txt'; a.click();
+}
+
+/* ---------- Estrellas de evaluación ---------- */
+const rating={claridad:0,utilidad:0,recomienda:0};
+function initStars(){
+  $$('.stars').forEach(row=>{
+    const k=row.dataset.k; const cont=row.querySelector('span:last-child');
+    cont.innerHTML='';
+    for(let i=1;i<=5;i++){
+      const s=document.createElement('button');
+      s.type='button'; s.textContent='★'; s.dataset.v=i;
+      s.className='leading-none transition';
+      s.onclick=()=>{ rating[k]=i; paintStars(row,i); };
+      cont.appendChild(s);
+    }
+  });
+}
+function paintStars(row,v){
+  row.querySelectorAll('button').forEach(b=>{
+    b.style.color = Number(b.dataset.v)<=v ? '#f59e0b' : '#cbd5e1';
+  });
+}
+
+/* ---------- Enviar evaluación al backend ---------- */
+async function enviarEval(e){
+  e.preventDefault();
+  const f=e.target; const msg=$('#formMsg');
+  const fd=new FormData(f);
+  const payload={
+    nombre:fd.get('nombre'), programa:fd.get('programa'), jornada:fd.get('jornada'),
+    correo:fd.get('correo'), comentario:fd.get('comentario'),
+    claridad:rating.claridad, utilidad:rating.utilidad, recomienda:rating.recomienda,
+    puntajeJuegos:score, memorias:getMemos(), retoCompletado:1
+  };
+  msg.textContent='Enviando…'; msg.className='text-center text-sm font-semibold text-slate-500';
+  try{
+    const r=await fetch('/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await r.json();
+    if(r.ok&&data.ok){
+      msg.textContent='¡Gracias! Tu evaluación quedó registrada.';
+      msg.className='text-center text-sm font-semibold text-brand-700';
+      f.querySelector('button[type=submit]').disabled=true;
+      confetti();
+    }else{
+      throw new Error(data.error||'Error');
+    }
+  }catch(err){
+    msg.textContent='No se pudo enviar (¿backend desplegado?). Intenta luego.';
+    msg.className='text-center text-sm font-semibold text-rose-600';
+  }
+}
+
+/* ---------- Celebración + confeti ---------- */
+function showCelebrate(){ confetti(); $('#celebrate').classList.remove('hidden'); $('#celebrate').classList.add('flex'); }
+function hideCelebrate(){ $('#celebrate').classList.add('hidden'); $('#celebrate').classList.remove('flex'); }
+function confetti(){
+  const c=$('#confetti'), ctx=c.getContext('2d');
+  c.width=innerWidth; c.height=innerHeight;
+  const cols=['#059669','#34d399','#a7f3d0','#f59e0b','#10b981'];
+  const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,r:4+Math.random()*6,vy:2+Math.random()*4,vx:-2+Math.random()*4,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;
+  (function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; ctx.fillStyle=p.col; ctx.fillRect(p.x,p.y,p.r,p.r); });
+    t++; if(t<140) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ---------- Conectar botones de información ---------- */
+$$('.info-btn').forEach(b=>b.addEventListener('click',()=>infoPick(b)));
+
+/* ---------- Init ---------- */
+renderClas();
+renderPipeTabs();
+renderPipe();
+renderLivePipe();
+paintBugBtn();
+renderKube();
+renderJenkins();
+initStars();
+renderMemos();
+go(0);
+lucide.createIcons();
+</script>
+</body>
+</html>
